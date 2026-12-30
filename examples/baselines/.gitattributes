@@ -1,0 +1,2 @@
+# These files are compared by their bytes, so git must not change their line ends.
+*.json -text

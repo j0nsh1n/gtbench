@@ -1,0 +1,29 @@
+[package]
+name = "gtbench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+readme = "README.md"
+description = "Ground-truth benchmark creator: synthetic degradations with known parameters, and temporal stability checks"
+
+[dependencies]
+# Manifests and recipes are JSON.
+serde = { version = "=1.0.228", features = ["derive"] }
+# float_roundtrip: a parameter read back from a manifest must be the same bits that were written.
+serde_json = { version = "=1.0.150", features = ["float_roundtrip"] }
+# PNG copies of the pictures, for looking at them.
+png = "=0.18.1"
+# Pure-Rust log, cos, pow and lgamma: the system math library differs between
+# machines, and generated data must be the same bytes everywhere.
+libm = "=0.2.16"
+
+# Unoptimized pixel loops make the tests several times slower. Results do not depend on it.
+[profile.dev]
+opt-level = 1
+
+[workspace]
+
+[lib]
+# No doc examples here, and rustdoc would still make a folder in /tmp.
+doctest = false

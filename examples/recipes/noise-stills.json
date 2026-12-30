@@ -1,0 +1,2362 @@
+{
+  "schema": "gtbench.recipe/1",
+  "seed": "0x6e6f697365",
+  "stills": [
+    {
+      "id": "flat-mid-s01-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.214
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        }
+      ]
+    },
+    {
+      "id": "flat-mid-s01-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.214
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "flat-mid-s05-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.214
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        }
+      ]
+    },
+    {
+      "id": "flat-mid-s05-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.214
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "flat-mid-s10-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.214
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        }
+      ]
+    },
+    {
+      "id": "flat-mid-s10-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.214
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "flat-mid-s25-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.214
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        }
+      ]
+    },
+    {
+      "id": "flat-mid-s25-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.214
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "flat-dark-s01-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.0331
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        }
+      ]
+    },
+    {
+      "id": "flat-dark-s01-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.0331
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "flat-dark-s05-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.0331
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        }
+      ]
+    },
+    {
+      "id": "flat-dark-s05-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.0331
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "flat-dark-s10-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.0331
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        }
+      ]
+    },
+    {
+      "id": "flat-dark-s10-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.0331
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "flat-dark-s25-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.0331
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        }
+      ]
+    },
+    {
+      "id": "flat-dark-s25-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "flat",
+                "color": 0.0331
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 1
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "ramp-s01-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "gradient",
+                "angle": 0,
+                "length": 512,
+                "from": 0.03,
+                "to": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        }
+      ]
+    },
+    {
+      "id": "ramp-s01-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "gradient",
+                "angle": 0,
+                "length": 512,
+                "from": 0.03,
+                "to": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "ramp-s05-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "gradient",
+                "angle": 0,
+                "length": 512,
+                "from": 0.03,
+                "to": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        }
+      ]
+    },
+    {
+      "id": "ramp-s05-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "gradient",
+                "angle": 0,
+                "length": 512,
+                "from": 0.03,
+                "to": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "ramp-s10-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "gradient",
+                "angle": 0,
+                "length": 512,
+                "from": 0.03,
+                "to": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        }
+      ]
+    },
+    {
+      "id": "ramp-s10-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "gradient",
+                "angle": 0,
+                "length": 512,
+                "from": 0.03,
+                "to": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "ramp-s25-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "gradient",
+                "angle": 0,
+                "length": 512,
+                "from": 0.03,
+                "to": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        }
+      ]
+    },
+    {
+      "id": "ramp-s25-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "gradient",
+                "angle": 0,
+                "length": 512,
+                "from": 0.03,
+                "to": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "texture-s01-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "value_noise",
+                "cell": 6,
+                "seed": 7,
+                "lo": 0.05,
+                "hi": 0.6
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        }
+      ]
+    },
+    {
+      "id": "texture-s01-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "value_noise",
+                "cell": 6,
+                "seed": 7,
+                "lo": 0.05,
+                "hi": 0.6
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "texture-s05-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "value_noise",
+                "cell": 6,
+                "seed": 7,
+                "lo": 0.05,
+                "hi": 0.6
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        }
+      ]
+    },
+    {
+      "id": "texture-s05-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "value_noise",
+                "cell": 6,
+                "seed": 7,
+                "lo": 0.05,
+                "hi": 0.6
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "texture-s10-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "value_noise",
+                "cell": 6,
+                "seed": 7,
+                "lo": 0.05,
+                "hi": 0.6
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        }
+      ]
+    },
+    {
+      "id": "texture-s10-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "value_noise",
+                "cell": 6,
+                "seed": 7,
+                "lo": 0.05,
+                "hi": 0.6
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "texture-s25-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "value_noise",
+                "cell": 6,
+                "seed": 7,
+                "lo": 0.05,
+                "hi": 0.6
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        }
+      ]
+    },
+    {
+      "id": "texture-s25-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "value_noise",
+                "cell": 6,
+                "seed": 7,
+                "lo": 0.05,
+                "hi": 0.6
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "patches-s01-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "patches",
+                "cols": 8,
+                "rows": 6,
+                "size": 64,
+                "lo": 0.03,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        }
+      ]
+    },
+    {
+      "id": "patches-s01-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "patches",
+                "cols": 8,
+                "rows": 6,
+                "size": 64,
+                "lo": 0.03,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "patches-s05-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "patches",
+                "cols": 8,
+                "rows": 6,
+                "size": 64,
+                "lo": 0.03,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        }
+      ]
+    },
+    {
+      "id": "patches-s05-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "patches",
+                "cols": 8,
+                "rows": 6,
+                "size": 64,
+                "lo": 0.03,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "patches-s10-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "patches",
+                "cols": 8,
+                "rows": 6,
+                "size": 64,
+                "lo": 0.03,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        }
+      ]
+    },
+    {
+      "id": "patches-s10-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "patches",
+                "cols": 8,
+                "rows": 6,
+                "size": 64,
+                "lo": 0.03,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "patches-s25-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "patches",
+                "cols": 8,
+                "rows": 6,
+                "size": 64,
+                "lo": 0.03,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        }
+      ]
+    },
+    {
+      "id": "patches-s25-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "patches",
+                "cols": 8,
+                "rows": 6,
+                "size": 64,
+                "lo": 0.03,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 4
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "zone-s01-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "zone_plate",
+                "k": 0.004,
+                "lo": 0.05,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        }
+      ]
+    },
+    {
+      "id": "zone-s01-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "zone_plate",
+                "k": 0.004,
+                "lo": 0.05,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "zone-s05-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "zone_plate",
+                "k": 0.004,
+                "lo": 0.05,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        }
+      ]
+    },
+    {
+      "id": "zone-s05-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "zone_plate",
+                "k": 0.004,
+                "lo": 0.05,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "zone-s10-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "zone_plate",
+                "k": 0.004,
+                "lo": 0.05,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        }
+      ]
+    },
+    {
+      "id": "zone-s10-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "zone_plate",
+                "k": 0.004,
+                "lo": 0.05,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "zone-s25-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "zone_plate",
+                "k": 0.004,
+                "lo": 0.05,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        }
+      ]
+    },
+    {
+      "id": "zone-s25-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "zone_plate",
+                "k": 0.004,
+                "lo": 0.05,
+                "hi": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ]
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "edges-s01-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "checker",
+                "period": 64,
+                "a": 0.05,
+                "b": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ],
+                "angle": 15
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        }
+      ]
+    },
+    {
+      "id": "edges-s01-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "checker",
+                "period": 64,
+                "a": 0.05,
+                "b": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ],
+                "angle": 15
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.00392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "edges-s05-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "checker",
+                "period": 64,
+                "a": 0.05,
+                "b": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ],
+                "angle": 15
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        }
+      ]
+    },
+    {
+      "id": "edges-s05-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "checker",
+                "period": 64,
+                "a": 0.05,
+                "b": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ],
+                "angle": 15
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0196078431372549
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "edges-s10-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "checker",
+                "period": 64,
+                "a": 0.05,
+                "b": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ],
+                "angle": 15
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        }
+      ]
+    },
+    {
+      "id": "edges-s10-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "checker",
+                "period": 64,
+                "a": 0.05,
+                "b": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ],
+                "angle": 15
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.0392156862745098
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    },
+    {
+      "id": "edges-s25-f32",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "checker",
+                "period": 64,
+                "a": 0.05,
+                "b": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ],
+                "angle": 15
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        }
+      ]
+    },
+    {
+      "id": "edges-s25-u8",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 512,
+          "height": 512,
+          "layers": [
+            {
+              "shape": {
+                "kind": "plane"
+              },
+              "texture": {
+                "kind": "checker",
+                "period": 64,
+                "a": 0.05,
+                "b": 0.6
+              },
+              "motion": {
+                "center": [
+                  256,
+                  256
+                ],
+                "angle": 15
+              }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [
+        {
+          "op": "to_srgb"
+        },
+        {
+          "op": "gaussian_noise",
+          "sigma": 0.09803921568627451
+        },
+        {
+          "op": "clip",
+          "lo": 0.0,
+          "hi": 1.0
+        },
+        {
+          "op": "quantize",
+          "bits": 8
+        }
+      ]
+    }
+  ]
+}

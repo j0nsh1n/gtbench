@@ -1,0 +1,864 @@
+{
+  "schema": "gtbench.recipe/1",
+  "seed": "0x20261224",
+  "sequences": [
+    {
+      "id": "slow-pan-x15",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "slow-pan-x15-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "slow-pan-x2",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "slow-pan-x2-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "slow-pan-x3",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "slow-pan-x3-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "fast-pan-x15",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [11.5, 3.2]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "fast-pan-x15-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [11.5, 3.2]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "fast-pan-x2",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [11.5, 3.2]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "fast-pan-x2-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [11.5, 3.2]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "fast-pan-x3",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [11.5, 3.2]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "fast-pan-x3-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "velocity": [11.5, 3.2]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "rotation-x15",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "spin": 1.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "rotation-x15-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "spin": 1.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "rotation-x2",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "spin": 1.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "rotation-x2-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "spin": 1.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "rotation-x3",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "spin": 1.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "rotation-x3-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "spin": 1.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "zoom-x15",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "zoom": 0.01}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "zoom-x15-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "zoom": 0.01}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "zoom-x2",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "zoom": 0.01}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "zoom-x2-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "zoom": 0.01}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "zoom-x3",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "zoom": 0.01}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "zoom-x3-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}, "motion": {"center": [120, 72], "zoom": 0.01}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "disocclusion-x15",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}},
+          {"shape": {"kind": "disk", "radius": 26}, "texture": {"kind": "value_noise", "cell": 4, "seed": 2, "lo": [0.5, 0.25, 0.1], "hi": [1, 0.75, 0.5]}, "motion": {"center": [45, 72], "velocity": [5, 0]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "disocclusion-x15-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}},
+          {"shape": {"kind": "disk", "radius": 26}, "texture": {"kind": "value_noise", "cell": 4, "seed": 2, "lo": [0.5, 0.25, 0.1], "hi": [1, 0.75, 0.5]}, "motion": {"center": [45, 72], "velocity": [5, 0]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "disocclusion-x2",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}},
+          {"shape": {"kind": "disk", "radius": 26}, "texture": {"kind": "value_noise", "cell": 4, "seed": 2, "lo": [0.5, 0.25, 0.1], "hi": [1, 0.75, 0.5]}, "motion": {"center": [45, 72], "velocity": [5, 0]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "disocclusion-x2-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}},
+          {"shape": {"kind": "disk", "radius": 26}, "texture": {"kind": "value_noise", "cell": 4, "seed": 2, "lo": [0.5, 0.25, 0.1], "hi": [1, 0.75, 0.5]}, "motion": {"center": [45, 72], "velocity": [5, 0]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "disocclusion-x3",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}},
+          {"shape": {"kind": "disk", "radius": 26}, "texture": {"kind": "value_noise", "cell": 4, "seed": 2, "lo": [0.5, 0.25, 0.1], "hi": [1, 0.75, 0.5]}, "motion": {"center": [45, 72], "velocity": [5, 0]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "disocclusion-x3-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.6}},
+          {"shape": {"kind": "disk", "radius": 26}, "texture": {"kind": "value_noise", "cell": 4, "seed": 2, "lo": [0.5, 0.25, 0.1], "hi": [1, 0.75, 0.5]}, "motion": {"center": [45, 72], "velocity": [5, 0]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "thin-lines-x15",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.05}},
+          {"shape": {"kind": "rect", "half_width": 0.2, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [24, 72], "velocity": [0.35, 0], "angle": 0}},
+          {"shape": {"kind": "rect", "half_width": 0.3, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [48, 72], "velocity": [0.35, 0], "angle": 4}},
+          {"shape": {"kind": "rect", "half_width": 0.4, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [72, 72], "velocity": [0.35, 0], "angle": 8}},
+          {"shape": {"kind": "rect", "half_width": 0.5, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [96, 72], "velocity": [0.35, 0], "angle": 12}},
+          {"shape": {"kind": "rect", "half_width": 0.6, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 72], "velocity": [0.35, 0], "angle": 16}},
+          {"shape": {"kind": "rect", "half_width": 0.7, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [144, 72], "velocity": [0.35, 0], "angle": 20}},
+          {"shape": {"kind": "rect", "half_width": 0.8, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [168, 72], "velocity": [0.35, 0], "angle": 24}},
+          {"shape": {"kind": "rect", "half_width": 0.9, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [192, 72], "velocity": [0.35, 0], "angle": 28}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "thin-lines-x15-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.05}},
+          {"shape": {"kind": "rect", "half_width": 0.2, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [24, 72], "velocity": [0.35, 0], "angle": 0}},
+          {"shape": {"kind": "rect", "half_width": 0.3, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [48, 72], "velocity": [0.35, 0], "angle": 4}},
+          {"shape": {"kind": "rect", "half_width": 0.4, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [72, 72], "velocity": [0.35, 0], "angle": 8}},
+          {"shape": {"kind": "rect", "half_width": 0.5, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [96, 72], "velocity": [0.35, 0], "angle": 12}},
+          {"shape": {"kind": "rect", "half_width": 0.6, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 72], "velocity": [0.35, 0], "angle": 16}},
+          {"shape": {"kind": "rect", "half_width": 0.7, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [144, 72], "velocity": [0.35, 0], "angle": 20}},
+          {"shape": {"kind": "rect", "half_width": 0.8, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [168, 72], "velocity": [0.35, 0], "angle": 24}},
+          {"shape": {"kind": "rect", "half_width": 0.9, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [192, 72], "velocity": [0.35, 0], "angle": 28}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "thin-lines-x2",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.05}},
+          {"shape": {"kind": "rect", "half_width": 0.2, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [24, 72], "velocity": [0.35, 0], "angle": 0}},
+          {"shape": {"kind": "rect", "half_width": 0.3, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [48, 72], "velocity": [0.35, 0], "angle": 4}},
+          {"shape": {"kind": "rect", "half_width": 0.4, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [72, 72], "velocity": [0.35, 0], "angle": 8}},
+          {"shape": {"kind": "rect", "half_width": 0.5, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [96, 72], "velocity": [0.35, 0], "angle": 12}},
+          {"shape": {"kind": "rect", "half_width": 0.6, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 72], "velocity": [0.35, 0], "angle": 16}},
+          {"shape": {"kind": "rect", "half_width": 0.7, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [144, 72], "velocity": [0.35, 0], "angle": 20}},
+          {"shape": {"kind": "rect", "half_width": 0.8, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [168, 72], "velocity": [0.35, 0], "angle": 24}},
+          {"shape": {"kind": "rect", "half_width": 0.9, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [192, 72], "velocity": [0.35, 0], "angle": 28}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "thin-lines-x2-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.05}},
+          {"shape": {"kind": "rect", "half_width": 0.2, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [24, 72], "velocity": [0.35, 0], "angle": 0}},
+          {"shape": {"kind": "rect", "half_width": 0.3, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [48, 72], "velocity": [0.35, 0], "angle": 4}},
+          {"shape": {"kind": "rect", "half_width": 0.4, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [72, 72], "velocity": [0.35, 0], "angle": 8}},
+          {"shape": {"kind": "rect", "half_width": 0.5, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [96, 72], "velocity": [0.35, 0], "angle": 12}},
+          {"shape": {"kind": "rect", "half_width": 0.6, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 72], "velocity": [0.35, 0], "angle": 16}},
+          {"shape": {"kind": "rect", "half_width": 0.7, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [144, 72], "velocity": [0.35, 0], "angle": 20}},
+          {"shape": {"kind": "rect", "half_width": 0.8, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [168, 72], "velocity": [0.35, 0], "angle": 24}},
+          {"shape": {"kind": "rect", "half_width": 0.9, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [192, 72], "velocity": [0.35, 0], "angle": 28}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "thin-lines-x3",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.05}},
+          {"shape": {"kind": "rect", "half_width": 0.2, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [24, 72], "velocity": [0.35, 0], "angle": 0}},
+          {"shape": {"kind": "rect", "half_width": 0.3, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [48, 72], "velocity": [0.35, 0], "angle": 4}},
+          {"shape": {"kind": "rect", "half_width": 0.4, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [72, 72], "velocity": [0.35, 0], "angle": 8}},
+          {"shape": {"kind": "rect", "half_width": 0.5, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [96, 72], "velocity": [0.35, 0], "angle": 12}},
+          {"shape": {"kind": "rect", "half_width": 0.6, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 72], "velocity": [0.35, 0], "angle": 16}},
+          {"shape": {"kind": "rect", "half_width": 0.7, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [144, 72], "velocity": [0.35, 0], "angle": 20}},
+          {"shape": {"kind": "rect", "half_width": 0.8, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [168, 72], "velocity": [0.35, 0], "angle": 24}},
+          {"shape": {"kind": "rect", "half_width": 0.9, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [192, 72], "velocity": [0.35, 0], "angle": 28}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "thin-lines-x3-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.05}},
+          {"shape": {"kind": "rect", "half_width": 0.2, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [24, 72], "velocity": [0.35, 0], "angle": 0}},
+          {"shape": {"kind": "rect", "half_width": 0.3, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [48, 72], "velocity": [0.35, 0], "angle": 4}},
+          {"shape": {"kind": "rect", "half_width": 0.4, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [72, 72], "velocity": [0.35, 0], "angle": 8}},
+          {"shape": {"kind": "rect", "half_width": 0.5, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [96, 72], "velocity": [0.35, 0], "angle": 12}},
+          {"shape": {"kind": "rect", "half_width": 0.6, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 72], "velocity": [0.35, 0], "angle": 16}},
+          {"shape": {"kind": "rect", "half_width": 0.7, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [144, 72], "velocity": [0.35, 0], "angle": 20}},
+          {"shape": {"kind": "rect", "half_width": 0.8, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [168, 72], "velocity": [0.35, 0], "angle": 24}},
+          {"shape": {"kind": "rect", "half_width": 0.9, "half_height": 60}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [192, 72], "velocity": [0.35, 0], "angle": 28}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "zone-plate-x15",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "zone_plate", "k": 0.0131, "lo": 0.05, "hi": 0.9}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "zone-plate-x15-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "zone_plate", "k": 0.0131, "lo": 0.05, "hi": 0.9}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "zone-plate-x2",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "zone_plate", "k": 0.0131, "lo": 0.05, "hi": 0.9}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "zone-plate-x2-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "zone_plate", "k": 0.0131, "lo": 0.05, "hi": 0.9}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "zone-plate-x3",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "zone_plate", "k": 0.0131, "lo": 0.05, "hi": 0.9}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "zone-plate-x3-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "zone_plate", "k": 0.0131, "lo": 0.05, "hi": 0.9}, "motion": {"center": [120, 72], "velocity": [0.3, 0.1]}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "shallow-edges-x15",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.03}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 18], "velocity": [0, 0.25], "angle": 1.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 37], "velocity": [0, 0.25], "angle": 2.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 56], "velocity": [0, 0.25], "angle": 4.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 75], "velocity": [0, 0.25], "angle": 5.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 94], "velocity": [0, 0.25], "angle": 7.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 113], "velocity": [0, 0.25], "angle": 8.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "shallow-edges-x15-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.03}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 18], "velocity": [0, 0.25], "angle": 1.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 37], "velocity": [0, 0.25], "angle": 2.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 56], "velocity": [0, 0.25], "angle": 4.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 75], "velocity": [0, 0.25], "angle": 5.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 94], "velocity": [0, 0.25], "angle": 7.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 113], "velocity": [0, 0.25], "angle": 8.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 160,
+      "in_height": 96,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "shallow-edges-x2",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.03}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 18], "velocity": [0, 0.25], "angle": 1.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 37], "velocity": [0, 0.25], "angle": 2.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 56], "velocity": [0, 0.25], "angle": 4.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 75], "velocity": [0, 0.25], "angle": 5.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 94], "velocity": [0, 0.25], "angle": 7.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 113], "velocity": [0, 0.25], "angle": 8.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "shallow-edges-x2-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.03}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 18], "velocity": [0, 0.25], "angle": 1.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 37], "velocity": [0, 0.25], "angle": 2.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 56], "velocity": [0, 0.25], "angle": 4.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 75], "velocity": [0, 0.25], "angle": 5.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 94], "velocity": [0, 0.25], "angle": 7.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 113], "velocity": [0, 0.25], "angle": 8.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 120,
+      "in_height": 72,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    },
+    {
+      "id": "shallow-edges-x3",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.03}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 18], "velocity": [0, 0.25], "angle": 1.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 37], "velocity": [0, 0.25], "angle": 2.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 56], "velocity": [0, 0.25], "angle": 4.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 75], "velocity": [0, 0.25], "angle": 5.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 94], "velocity": [0, 0.25], "angle": 7.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 113], "velocity": [0, 0.25], "angle": 8.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": []
+    },
+    {
+      "id": "shallow-edges-x3-noisy",
+      "scene": {
+        "width": 240,
+        "height": 144,
+        "layers": [
+          {"shape": {"kind": "plane"}, "texture": {"kind": "flat", "color": 0.03}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 18], "velocity": [0, 0.25], "angle": 1.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 37], "velocity": [0, 0.25], "angle": 2.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 56], "velocity": [0, 0.25], "angle": 4.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 75], "velocity": [0, 0.25], "angle": 5.5}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 94], "velocity": [0, 0.25], "angle": 7.0}},
+          {"shape": {"kind": "rect", "half_width": 100, "half_height": 4}, "texture": {"kind": "flat", "color": 0.9}, "motion": {"center": [120, 113], "velocity": [0, 0.25], "angle": 8.5}}
+        ]
+      },
+      "frames": 32,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 48,
+      "jitter_period": 8,
+      "input_ops": [{"op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004}]
+    }
+  ]
+}

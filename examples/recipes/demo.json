@@ -1,0 +1,72 @@
+{
+  "schema": "gtbench.recipe/1",
+  "seed": "0x20261223",
+  "stills": [
+    {
+      "id": "patches",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 192,
+          "height": 128,
+          "layers": [
+            {
+              "shape": { "kind": "plane" },
+              "texture": { "kind": "patches", "cols": 6, "rows": 4, "size": 32, "lo": 0.02, "hi": 0.9 },
+              "motion": { "center": [96, 64] }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 16
+      },
+      "ops": [{ "op": "poisson_gaussian_noise", "peak": 1000, "read_sigma": 0.004 }]
+    },
+    {
+      "id": "zone-plate",
+      "source": {
+        "kind": "scene",
+        "scene": {
+          "width": 128,
+          "height": 128,
+          "layers": [
+            {
+              "shape": { "kind": "plane" },
+              "texture": { "kind": "zone_plate", "k": 0.02, "lo": 0.05, "hi": 0.9 },
+              "motion": { "center": [64, 64] }
+            }
+          ]
+        },
+        "frame": 0,
+        "samples": 64
+      },
+      "ops": [{ "op": "to_srgb" }, { "op": "jpeg_like", "quality": 30 }]
+    }
+  ],
+  "sequences": [
+    {
+      "id": "disk",
+      "scene": {
+        "width": 160,
+        "height": 90,
+        "layers": [
+          {
+            "shape": { "kind": "plane" },
+            "texture": { "kind": "value_noise", "cell": 3, "seed": 1, "lo": 0.05, "hi": 0.45 }
+          },
+          {
+            "shape": { "kind": "disk", "radius": 20 },
+            "texture": { "kind": "value_noise", "cell": 4, "seed": 2, "lo": [0.5, 0.25, 0.1], "hi": [1, 0.75, 0.5] },
+            "motion": { "center": [50, 45], "velocity": [2.5, 0] }
+          }
+        ]
+      },
+      "frames": 16,
+      "ref_samples": 64,
+      "in_width": 80,
+      "in_height": 45,
+      "jitter_period": 8,
+      "input_ops": []
+    }
+  ]
+}

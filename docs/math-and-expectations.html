@@ -1,0 +1,2243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gtbench: the maths and what to expect</title>
+<style>
+:root {
+  --bg: #fbfaf8; --fg: #1d2126; --muted: #5d6672; --rule: #dcd8d0; --panel: #f2f0eb;
+  --accent: #1c5d8c; --ok: #1f7a4d; --bad: #b3402a; --grid: #e7e3db;
+  --c1: #0072b2; --c2: #d55e00; --c3: #009e73; --c4: #b0508c; --c5: #a67c00;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #14171a; --fg: #e4e1da; --muted: #9aa3ae; --rule: #2e3339; --panel: #1b1f23;
+  --accent: #8fc1e3; --ok: #5fc08f; --bad: #ef8a72; --grid: #262b31;
+  --c1: #56b4e9; --c2: #f0843c; --c3: #3fcf9f; --c4: #e29cc4; --c5: #e6c04a;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171a; --fg: #e4e1da; --muted: #9aa3ae; --rule: #2e3339; --panel: #1b1f23;
+    --accent: #8fc1e3; --ok: #5fc08f; --bad: #ef8a72; --grid: #262b31;
+    --c1: #56b4e9; --c2: #f0843c; --c3: #3fcf9f; --c4: #e29cc4; --c5: #e6c04a;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 17px/1.65 Inter, "Adwaita Sans", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 0.6rem; }
+h2 { font-size: 1.45rem; line-height: 1.3; margin: 3.5rem 0 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.12rem; line-height: 1.35; margin: 2.25rem 0 0.4rem; }
+h4 { font-size: 0.875rem; letter-spacing: 0.01em; color: var(--muted); margin: 0 0 0.3rem; font-weight: 600; }
+p { margin: 0.8rem 0; }
+a { color: var(--accent); text-underline-offset: 2px; }
+.lede { color: var(--muted); font-size: 1.06rem; margin-top: 0; }
+.meta { color: var(--muted); font-size: 0.875rem; }
+.specref { color: var(--muted); font-size: 0.875rem; margin: -0.15rem 0 0.7rem; }
+.topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem; }
+.topbar button {
+  font: inherit; font-size: 0.875rem; color: var(--muted); background: none; border: 1px solid var(--rule);
+  border-radius: 4px; padding: 0.15rem 0.6rem; cursor: pointer;
+}
+.topbar button:hover { color: var(--fg); }
+nav.toc { font-size: 0.94rem; columns: 2; column-gap: 2rem; margin: 1.5rem 0 0; padding: 0; }
+nav.toc ol { margin: 0; padding-left: 1.8rem; }
+nav.toc li { margin: 0; padding: 0.15rem 0; break-inside: avoid; }
+dl.words { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; font-size: 0.94rem; margin: 0.8rem 0 0; }
+dl.words dt { font-weight: 600; }
+dl.words dd { margin: 0; }
+code, .mono { font-family: "JetBrains Mono", "Adwaita Mono", "Liberation Mono", ui-monospace, monospace; font-size: 0.88em; }
+code { background: var(--panel); padding: 0.05em 0.3em; border-radius: 3px; }
+math { font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", "Noto Sans Math", math; }
+.eq { margin: 1rem 0; padding: 0.2rem 0; overflow-x: auto; text-align: center; }
+.eq math { font-size: 1.14em; }
+.eq.scrolls { border-right: 3px solid var(--accent); text-align: left; }
+math mtd { text-align: left; }
+.ex { background: var(--panel); border-left: 3px solid var(--accent); padding: 0.8rem 1rem 0.6rem; margin: 1.4rem 0; border-radius: 0 4px 4px 0; }
+.ex p { margin: 0.45rem 0; }
+.ex ol { margin: 0.4rem 0; padding-left: 1.3rem; }
+.ex li { margin: 0.25rem 0; }
+.pf { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin: 1.4rem 0; }
+.pf > div { background: var(--panel); padding: 0.7rem 0.9rem 0.5rem; border-top: 3px solid var(--ok); border-radius: 0 0 4px 4px; font-size: 0.94rem; }
+.pf > div.fail { border-top-color: var(--bad); }
+.pf h4 { color: var(--ok); }
+.pf .fail h4 { color: var(--bad); }
+.pf p { margin: 0.35rem 0; }
+.pf.stack { grid-template-columns: 1fr; }
+.pf table { margin: 0.3rem 0 0.4rem; font-size: 0.875rem; }
+.pf th, .pf td { padding: 0.2rem 0.6rem 0.2rem 0; }
+figure { margin: 1.6rem 0; }
+figcaption { color: var(--muted); font-size: 0.875rem; line-height: 1.5; margin-top: 0.55rem; }
+figure .row + div, figure canvas + div, #fig-recover-zoom { margin-top: 1rem; }
+.wide { margin-left: -2.5rem; margin-right: -2.5rem; }
+.wide figcaption { margin-inline: 2.5rem; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem; align-items: start; }
+.row.two { grid-template-columns: 1fr 1fr; }
+.row .cap, .cap { display: block; font-size: 0.875rem; color: var(--muted); margin-top: 0.3rem; line-height: 1.35; }
+canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--rule); background: #808080; }
+canvas.fit { box-sizing: content-box; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; margin: 1.2rem 0; }
+th, td { text-align: left; padding: 0.38rem 0.6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 0.875rem; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap, .scrollx { overflow-x: auto; }
+#sim-table td { padding: 0.38rem 0.3rem; }
+#sim-table td:first-child { min-width: 9rem; }
+#sim-table canvas { width: clamp(120px, 19vw, 192px); max-width: none; }
+section > ul { padding-left: 1.3rem; }
+section > ul li { margin: 0.35rem 0; }
+svg { display: block; width: 100%; height: auto; }
+svg .dot { stroke: var(--bg); stroke-width: 1.5; }
+svg text { font-family: Inter, "Adwaita Sans", "Noto Sans", system-ui, sans-serif; font-size: 11.5px; fill: var(--muted); }
+svg .lbl { fill: var(--fg); }
+svg .axis { stroke: var(--muted); stroke-width: 1; fill: none; }
+svg .gridl { stroke: var(--grid); stroke-width: 1; }
+svg .ln { fill: none; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .thin { stroke-width: 1.1; }
+svg .k1 { stroke: var(--c1); } svg .k2 { stroke: var(--c2); } svg .k3 { stroke: var(--c3); }
+svg .k4 { stroke: var(--c4); } svg .k5 { stroke: var(--c5); } svg .k0 { stroke: var(--muted); }
+svg .f1 { fill: var(--c1); } svg .f2 { fill: var(--c2); } svg .f3 { fill: var(--c3); }
+svg .f4 { fill: var(--c4); } svg .f5 { fill: var(--c5); } svg .f0 { fill: var(--muted); }
+svg .fg { fill: var(--fg); } svg .sfg { stroke: var(--fg); } svg .panelfill { fill: var(--panel); }
+svg .okfill { fill: var(--ok); } svg .badfill { fill: var(--bad); } svg .okstroke { stroke: var(--ok); } svg .badstroke { stroke: var(--bad); }
+svg .nofill { fill: none; }
+.live { font-variant-numeric: tabular-nums; }
+.good { color: var(--ok); font-weight: 600; }
+.wrong { color: var(--bad); font-weight: 600; }
+.note { font-size: 0.94rem; color: var(--muted); }
+@media (max-width: 52rem) { .wide { margin-left: 0; margin-right: 0; } .wide figcaption { margin-inline: 0; } }
+@media (max-width: 34rem) {
+  body { font-size: 16px; }
+  nav.toc { columns: 1; }
+  .pf, .row.two, dl.words { grid-template-columns: 1fr; }
+  dl.words dd { margin-bottom: 0.3rem; }
+  .eq math { font-size: 1em; }
+  .scrollx > svg { min-width: 34rem; }
+  #sim-table thead { display: none; }
+  #sim-table, #sim-table tbody, #sim-table tr, #sim-table td { display: block; }
+  #sim-table td { border-bottom: 0; }
+  #sim-table tr { border-bottom: 1px solid var(--rule); padding: 0.5rem 0; }
+  #sim-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.875rem; color: var(--muted); }
+  #sim-table canvas { width: 288px; max-width: 100%; }
+}
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --bg: #ffffff; --fg: #1d2126; --muted: #5d6672; --rule: #dcd8d0; --panel: #f2f0eb;
+    --accent: #1c5d8c; --ok: #1f7a4d; --bad: #b3402a; --grid: #e7e3db;
+    --c1: #0072b2; --c2: #d55e00; --c3: #009e73; --c4: #b0508c; --c5: #a67c00;
+    color-scheme: light;
+  }
+  .topbar button { display: none; }
+  h2 { break-after: avoid; }
+  figure, .pf { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<div class="topbar">
+  <span class="meta">gtbench specification version 1 &middot; 23 December 2026</span>
+  <button id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+</div>
+
+<h1>gtbench: the maths and what to expect</h1>
+<p class="lede">How the test pictures are damaged on purpose, which numbers are known exactly afterwards, and how a
+sequence of frames is scored for flicker, shimmer, ghosting and disocclusion faults.</p>
+
+<p>gtbench makes pairs of pictures: a clean one and a damaged one. Because the tool applies the damage itself, it
+knows every parameter of it. That turns two questions into arithmetic. Does the image noise analyzer measure the
+noise that was really put in? Does the upscaler give back the clean picture, and does it stay steady from frame to
+frame? Most sections below have the same parts: the model, a worked example with every step, a picture of what
+to expect, and what a pass and a fail look like.</p>
+
+<p class="note">The code follows <code>docs/SPEC.md</code>; this page explains it. Section numbers such as
+&ldquo;SPEC 3.7&rdquo; point there. Every plot and patch on this page is computed in your browser, by the script at
+the bottom of this file, from the formulas shown. Nothing is a stored screenshot, and no number here comes from the
+Rust tool or from the graphics card. The tool has its own tests of the same formulas.</p>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+  <li><a href="#rules">Ground rules</a></li>
+  <li><a href="#noise">Noise</a></li>
+  <li><a href="#resize">Downscaling and aliasing</a></li>
+  <li><a href="#jpeg">Compression blocking</a></li>
+  <li><a href="#ringing">Ringing</a></li>
+  <li><a href="#banding">Banding</a></li>
+  <li><a href="#scenes">Sequences and their ground truth</a></li>
+  <li><a href="#temporal">Temporal stability</a></li>
+  <li><a href="#quality">Picture quality scores</a></li>
+  <li><a href="#passfail">How pass and fail are decided</a></li>
+  <li><a href="#card">Runs on the graphics card</a></li>
+  <li><a href="#limits">Limits and open points</a></li>
+</ol>
+</nav>
+
+<h3 id="words">Words used on this page</h3>
+<dl class="words">
+  <dt>Upscaler</dt><dd>A program that makes a picture larger and tries to restore the detail a larger picture would have had. A temporal upscaler also uses earlier frames.</dd>
+  <dt>Analyzer</dt><dd>A program that measures faults in a picture, for example how strong its noise is.</dd>
+  <dt>Recipe</dt><dd>The file that tells gtbench which pictures to make and how to damage them.</dd>
+  <dt>Operator</dt><dd>One damaging step, such as &ldquo;add noise&rdquo; or &ldquo;shrink&rdquo;.</dd>
+  <dt>Manifest</dt><dd>The file gtbench writes beside the pictures. It lists every parameter and every known fact.</dd>
+  <dt>Ground truth</dt><dd>What is known exactly because gtbench made the data itself.</dd>
+  <dt>Standard deviation</dt><dd>The typical size of a random scatter, written &sigma;. Its square is the variance.</dd>
+  <dt>Standard error</dt><dd>The standard deviation of an estimate: how far a measurement typically lands from the truth by chance alone.</dd>
+  <dt>Tap</dt><dd>One of the weights of a filter. A filter with 7 taps makes each output pixel from 7 input pixels.</dd>
+  <dt>Phase</dt><dd>A sideways shift of the sampling positions, in pixels.</dd>
+  <dt>dB (decibel)</dt><dd>A logarithmic way to state a ratio. 20&nbsp;dB is a factor of 10 in error size, 6&nbsp;dB a factor of 2.</dd>
+  <dt>Flicker</dt><dd>The whole picture changing brightness from frame to frame.</dd>
+  <dt>Shimmer</dt><dd>Fine detail that boils or crawls from frame to frame although the scene is steady.</dd>
+  <dt>Ghosting</dt><dd>A faint copy of an earlier frame left behind where something moved.</dd>
+  <dt>Disocclusion</dt><dd>Background that comes into view when an object in front of it moves away.</dd>
+</dl>
+
+<section>
+<h2 id="rules">1. Ground rules</h2>
+
+<h3>1.1 Where a pixel is</h3>
+<p>A picture is a grid of numbers. 0 is black and 1 is white. Pixel <i>x</i> covers the stretch from <i>x</i> to
+<i>x</i>&nbsp;+&nbsp;1, so its centre sits at <i>x</i>&nbsp;+&nbsp;0.5. Every formula on this page that mentions a
+position uses that convention. Getting it wrong by half a pixel is the most common bug in resizing code, which is
+why it comes first.</p>
+
+<figure>
+<div class="scrollx"><svg viewBox="0 0 640 170" role="img" aria-label="Eight input pixels above four output pixels, with centres marked">
+  <g transform="translate(60,22)">
+    <text x="-50" y="24" class="lbl">input</text>
+    <g class="axis">
+      <rect x="0" y="0" width="60" height="36" class="nofill"/><rect x="60" y="0" width="60" height="36" class="nofill"/>
+      <rect x="120" y="0" width="60" height="36" class="nofill"/><rect x="180" y="0" width="60" height="36" class="nofill"/>
+      <rect x="240" y="0" width="60" height="36" class="nofill"/><rect x="300" y="0" width="60" height="36" class="nofill"/>
+      <rect x="360" y="0" width="60" height="36" class="nofill"/><rect x="420" y="0" width="60" height="36" class="nofill"/>
+    </g>
+    <g class="f1">
+      <circle cx="30" cy="18" r="3"/><circle cx="90" cy="18" r="3"/><circle cx="150" cy="18" r="3"/><circle cx="210" cy="18" r="3"/>
+      <circle cx="270" cy="18" r="3"/><circle cx="330" cy="18" r="3"/><circle cx="390" cy="18" r="3"/><circle cx="450" cy="18" r="3"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="0" y="-6">0</text><text x="60" y="-6">1</text><text x="120" y="-6">2</text><text x="180" y="-6">3</text>
+      <text x="240" y="-6">4</text><text x="300" y="-6">5</text><text x="360" y="-6">6</text><text x="420" y="-6">7</text><text x="480" y="-6">8</text>
+    </g>
+    <text x="-50" y="104" class="lbl">output</text>
+    <g class="axis">
+      <rect x="0" y="80" width="120" height="36" class="nofill"/><rect x="120" y="80" width="120" height="36" class="nofill"/>
+      <rect x="240" y="80" width="120" height="36" class="nofill"/><rect x="360" y="80" width="120" height="36" class="nofill"/>
+    </g>
+    <g class="f2">
+      <circle cx="60" cy="98" r="3.5"/><circle cx="180" cy="98" r="3.5"/><circle cx="300" cy="98" r="3.5"/><circle cx="420" cy="98" r="3.5"/>
+    </g>
+    <g class="ln k2 thin dash">
+      <line x1="60" y1="94" x2="60" y2="40"/><line x1="180" y1="94" x2="180" y2="40"/><line x1="300" y1="94" x2="300" y2="40"/><line x1="420" y1="94" x2="420" y2="40"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="60" y="134">c&#8320; = 1</text><text x="180" y="134">c&#8321; = 3</text><text x="300" y="134">c&#8322; = 5</text><text x="420" y="134">c&#8323; = 7</text>
+    </g>
+  </g>
+</svg></div>
+<figcaption>Halving a row of 8 pixels. Blue dots are input pixel centres at 0.5, 1.5, and so on. Output pixel
+<i>i</i> has its centre at input coordinate <i>c<sub>i</sub></i> = (<i>i</i> + 0.5) &times; 2, which falls exactly
+on the boundary between two input pixels.</figcaption>
+</figure>
+
+<h3>1.2 Light and stored values are different things</h3>
+<p>A camera sensor and a renderer count light. A PNG file stores sRGB values, which are a bent version of the light
+values so that dark tones get more of the 256 codes. The bend is:</p>
+
+<div class="eq"><math display="block">
+<mi>s</mi><mo>=</mo>
+<mrow><mo>{</mo><mtable columnalign="left left">
+<mtr><mtd><mn>12.92</mn><mspace width="0.2em"/><mi>c</mi></mtd><mtd><mtext>for&#160;</mtext><mi>c</mi><mo>&le;</mo><mn>0.0031308</mn></mtd></mtr>
+<mtr><mtd><mn>1.055</mn><mspace width="0.2em"/><msup><mi>c</mi><mrow><mn>1</mn><mo>/</mo><mn>2.4</mn></mrow></msup><mo>&minus;</mo><mn>0.055</mn></mtd><mtd><mtext>otherwise</mtext></mtd></mtr>
+</mtable></mrow>
+</math></div>
+
+<p>Here <i>c</i> is the light value and <i>s</i> the stored value. This matters because noise and blur behave
+differently on each side of the bend. Shot noise belongs to light. JPEG blocks belong to stored values. gtbench tags
+every picture as <code>linear</code> or <code>srgb</code> and never converts silently: a recipe has to say
+<code>to_srgb</code> or <code>to_linear</code>, and an operator that needs one kind refuses the other (SPEC 1).</p>
+
+<div class="ex">
+<h4>Worked example: the same noise looks stronger in the shadows</h4>
+<p>Add noise with standard deviation 0.001 to light values, then encode. A small wobble &delta; in <i>c</i> becomes a
+wobble of about <i>s</i>&prime;(<i>c</i>)&nbsp;&times;&nbsp;&delta; in <i>s</i>, where <i>s</i>&prime; is the slope
+of the curve. For the upper branch the slope is (1.055&nbsp;/&nbsp;2.4)&nbsp;&times;&nbsp;<i>c</i><sup>1/2.4&nbsp;&minus;&nbsp;1</sup>
+= 0.4396&nbsp;&times;&nbsp;<i>c</i><sup>&minus;0.5833</sup>.</p>
+<ol>
+  <li>Dark tone, <i>c</i> = 0.02: slope = 0.4396 &times; 0.02<sup>&minus;0.5833</sup> = 0.4396 &times; 9.796 = 4.306. Stored noise &asymp; 0.00431.</li>
+  <li>Mid tone, <i>c</i> = 0.2: slope = 0.4396 &times; 0.2<sup>&minus;0.5833</sup> = 0.4396 &times; 2.557 = 1.124. Stored noise &asymp; 0.00112.</li>
+  <li>Bright tone, <i>c</i> = 0.8: slope = 0.4396 &times; 0.8<sup>&minus;0.5833</sup> = 0.4396 &times; 1.139 = 0.5007. Stored noise &asymp; 0.00050.</li>
+</ol>
+<p>The dark tone shows 4.306&nbsp;/&nbsp;0.5007 = 8.6 times more noise than the bright one, from the same noise in
+light. An analyzer that is told the wrong side of the bend will report a noise level that changes with brightness
+when none does.</p>
+<p>The slope rule only holds while the wobble is small next to <i>c</i>, so that the curve is nearly straight across
+it. With ten times the noise (0.01, half of the dark tone itself) the rule would predict 0.0431 for the dark tone,
+but the curve bends so much inside the wobble that the stored noise is really about 0.052.</p>
+</div>
+
+<figure>
+<div class="row two">
+  <div><div id="fig-transfer-a"></div></div>
+  <div><div id="fig-transfer-b"></div></div>
+</div>
+<figcaption>Left: the sRGB encoding (blue) against a straight line (dashed). Right: its slope, the factor by which
+a small noise in light grows or shrinks when stored. The three dots are the worked example.</figcaption>
+</figure>
+
+<h3>1.3 Randomness that can be repeated</h3>
+<p>A benchmark is only useful if the same recipe gives the same bytes tomorrow, on another machine, with any number
+of threads. Ordinary random generators hand out numbers in sequence, so the result depends on the order in which
+pixels are visited. gtbench instead uses a counter-based generator, Philox4x32-10: a fixed scrambling function that
+turns a key and a position into 128 random bits (SPEC 2). Asking for the noise of pixel (17, 4) in frame 3 always
+gives the same answer, whoever asks and whenever.</p>
+
+<figure>
+<div class="scrollx"><svg viewBox="0 0 640 150" role="img" aria-label="Key and position go into Philox, which gives four words, two uniform numbers and one normal number">
+  <g class="axis">
+    <rect x="4" y="14" width="196" height="42" rx="4" class="panelfill"/>
+    <rect x="4" y="92" width="196" height="42" rx="4" class="panelfill"/>
+    <rect x="252" y="48" width="112" height="52" rx="4" class="panelfill"/>
+    <rect x="410" y="48" width="104" height="52" rx="4" class="panelfill"/>
+    <rect x="560" y="48" width="76" height="52" rx="4" class="panelfill"/>
+    <path d="M200 35 H226 V64 H246" class="nofill"/><path d="M200 113 H226 V84 H246" class="nofill"/>
+    <path d="M364 74 H404" class="nofill"/><path d="M514 74 H554" class="nofill"/>
+    <path d="M240 60 L248 64 L240 68 Z M240 80 L248 84 L240 88 Z M398 70 L406 74 L398 78 Z M548 70 L556 74 L548 78 Z" class="f0"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="102" y="32" class="lbl">key (64 bits)</text><text x="102" y="48">seed, picture id, step, purpose</text>
+    <text x="102" y="110" class="lbl">counter (128 bits)</text><text x="102" y="126">x, y, frame, channel, draw</text>
+    <text x="308" y="71" class="lbl">Philox4x32</text><text x="308" y="87">10 rounds</text>
+    <text x="462" y="71" class="lbl">4 words</text><text x="462" y="87">u&#8321;, u&#8322; in (0, 1)</text>
+    <text x="598" y="71" class="lbl">z</text><text x="598" y="87">normal</text>
+  </g>
+</svg></div>
+<figcaption>One random number is a pure function of where it belongs. The key comes from SHA-256 of the seed, the
+picture&rsquo;s id, the step number in the recipe and a purpose word, so two steps never share a noise field.</figcaption>
+</figure>
+
+<p>The two uniform numbers become one bell-curve number with the Box-Muller formula:</p>
+<div class="eq"><math display="block">
+<mi>z</mi><mo>=</mo><msqrt><mrow><mo>&minus;</mo><mn>2</mn><mspace width="0.15em"/><mi>ln</mi><mspace width="0.15em"/><msub><mi>u</mi><mn>1</mn></msub></mrow></msqrt>
+<mspace width="0.3em"/><mi>cos</mi><mo stretchy="false">(</mo><mn>2</mn><mi>&pi;</mi><msub><mi>u</mi><mn>2</mn></msub><mo stretchy="false">)</mo>
+</math></div>
+<p>Why it works: picture a random point on a dartboard whose two coordinates are independent bell curves. Its angle
+is uniform, which is 2&pi;<i>u</i><sub>2</sub>. Its squared distance <i>q</i> from the centre is spread in a known
+way: the chance that it is larger than <i>q</i> is <i>e</i><sup>&minus;<i>q</i>/2</sup>. Setting that chance equal
+to a uniform number <i>u</i><sub>1</sub> and solving for <i>q</i> gives <i>q</i> = &minus;2&nbsp;ln&nbsp;<i>u</i><sub>1</sub>,
+so the distance is its square root. Distance times the cosine of the angle is one coordinate, and that coordinate
+is the bell-curve number.</p>
+
+<p class="live">Check in this page: Philox with an all-zero key and counter must give
+<code>6627e8d5 e169c58d bc57ac4c 9b00dbd8</code> (a known answer from the test file of the Random123 library). This page&rsquo;s copy gives
+<code id="kat">&hellip;</code> <span id="kat-ok"></span>. The tool&rsquo;s tests check the same vector and two more.</p>
+</section>
+
+<section>
+<h2 id="noise">2. Noise</h2>
+<p>Noise is the part of a picture that would come out differently if the same scene were captured again. gtbench
+makes five kinds. For each one the manifest stores the parameters and the derived facts an analyzer should recover.</p>
+
+<h3>2.1 Gaussian noise</h3>
+<p class="specref">Rule: SPEC.md section 3.2</p>
+<p>The simplest model: every sample gets its own independent bell-curve error of the same size.</p>
+<div class="eq"><math display="block">
+<mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>&sigma;</mi><mspace width="0.15em"/><mi>z</mi>
+<mo>,</mo><mspace width="1em"/><mi>z</mi><mo>&sim;</mo><mi mathvariant="script">N</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo>
+</math></div>
+<p><i>x</i> is the clean value, <i>y</i> the noisy one, <i>z</i> a standard normal number (mean 0, standard deviation
+1), and &sigma; sets the strength. The error <i>y</i>&nbsp;&minus;&nbsp;<i>x</i> has mean 0 and standard deviation
+exactly &sigma;, at every brightness.</p>
+
+<div class="ex">
+<h4>Worked example: &sigma; = 0.05</h4>
+<ol>
+  <li>In 8-bit codes: 0.05 &times; 255 = 12.75 codes.</li>
+  <li>Peak signal-to-noise ratio. The mean squared error is &sigma;<sup>2</sup> = 0.0025. PSNR =
+      10&nbsp;log<sub>10</sub>(1&nbsp;/&nbsp;0.0025) = 10 &times; 2.602 = 26.02&nbsp;dB.</li>
+  <li>How exactly can anyone measure &sigma; from <i>N</i> samples? The measured variance <i>s</i><sup>2</sup> of
+      <i>N</i> bell-curve numbers itself scatters with standard deviation
+      &sigma;<sup>2</sup>&radic;(2&nbsp;/&nbsp;<i>N</i>). Taking the square root halves the relative scatter. The
+      slope of &radic;<i>v</i> is 1&nbsp;/&nbsp;(2&radic;<i>v</i>), so a small change &delta; in the variance
+      <i>v</i> = &sigma;<sup>2</sup> changes its square root by &delta;&nbsp;/&nbsp;(2&sigma;). With &delta; =
+      &sigma;<sup>2</sup>&radic;(2&nbsp;/&nbsp;<i>N</i>) that is &sigma;&radic;(2&nbsp;/&nbsp;<i>N</i>)&nbsp;/&nbsp;2
+      = &sigma;&nbsp;/&nbsp;&radic;(2<i>N</i>). This is the standard error of <i>s</i>.</li>
+  <li>For a flat 256 &times; 256 patch, <i>N</i> = 65,536: 0.05&nbsp;/&nbsp;&radic;131,072 =
+      0.05&nbsp;/&nbsp;362.04 = 0.000138, which is 0.28&nbsp;% of &sigma;.</li>
+  <li>Three standard errors either side give the band 0.04959 to 0.05041. An estimate inside it is consistent
+      with the truth. A correct estimate lands outside it by chance only about once in 370 tries, so an estimate
+      outside it is very probably wrong for a real reason.</li>
+  <li>This standard error belongs to one method (the plain standard deviation) on independent samples. Other
+      methods and other noise have wider ones; section 10 lists them.</li>
+</ol>
+</div>
+
+<figure>
+<div class="row">
+  <div><canvas id="g-clean"></canvas><span class="cap">Clean patch, value 0.5</span></div>
+  <div><canvas id="g-noisy"></canvas><span class="cap">With &sigma; = 0.05</span></div>
+</div>
+<div id="fig-gauss-hist"></div>
+<figcaption>Bars: how often each error size occurs in the noisy patch (96 &times; 96 samples), scaled so that the
+total area of the bars is 1. Curve: the bell curve with &sigma; = 0.05 that the model promises. Measured here: <span class="live" id="g-stats"></span>.</figcaption>
+</figure>
+
+<div class="pf">
+  <div><h4>Pass</h4><p>The estimate falls inside three standard errors of the stored &sigma;, on flat and on
+  textured pictures, and the error histogram follows the curve.</p></div>
+  <div class="fail"><h4>Fail</h4><p>The estimate is right on flat patches but high on textured ones: texture was
+  counted as noise. Or it changes with brightness: the analyzer read sRGB values as light, or the reverse.</p></div>
+</div>
+
+<h3>2.2 Shot noise, the Poisson model</h3>
+<p class="specref">Rule: SPEC.md section 3.3</p>
+<p>Light arrives in countable packets. If a sensor element collects on average &lambda; of them during an exposure,
+the count it actually gets is random and follows the Poisson law:</p>
+<div class="eq"><math display="block">
+<mi>P</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo>
+<mfrac><mrow><msup><mi>&lambda;</mi><mi>k</mi></msup><mspace width="0.15em"/><msup><mi>e</mi><mrow><mo>&minus;</mo><mi>&lambda;</mi></mrow></msup></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac>
+<mo>,</mo><mspace width="1em"/><mtext>mean&#160;</mtext><mo>=</mo><mi>&lambda;</mi><mo>,</mo><mspace width="0.6em"/><mtext>variance&#160;</mtext><mo>=</mo><mi>&lambda;</mi>
+</math></div>
+<p>The variance equals the mean. That single fact is the signature of shot noise. gtbench lets <code>peak</code> be
+the mean count of a white pixel, draws a count for every sample, and divides by <code>peak</code> again:</p>
+<div class="eq"><math display="block">
+<mi>y</mi><mo>=</mo><mfrac><mrow><mtext>Poisson</mtext><mo stretchy="false">(</mo><mtext>peak</mtext><mo>&sdot;</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mtext>peak</mtext></mfrac>
+<mo>+</mo><msub><mi>&sigma;</mi><mtext>read</mtext></msub><mspace width="0.15em"/><mi>z</mi>
+</math></div>
+<p>The last term is optional read noise from the electronics. A clean value below 0 counts as no light at all.
+Step by step, the variance of <i>y</i> for a clean
+value <i>x</i>: the count has variance peak&nbsp;&sdot;&nbsp;<i>x</i>. Dividing a random number by peak divides its
+variance by peak<sup>2</sup>. That leaves <i>x</i>&nbsp;/&nbsp;peak. The read noise is independent, so its variance
+adds:</p>
+<div class="eq"><math display="block">
+<mtext>Var</mtext><mo stretchy="false">[</mo><mi>y</mi><mo>&VerticalBar;</mo><mi>x</mi><mo stretchy="false">]</mo><mo>=</mo><mi>a</mi><mspace width="0.1em"/><mi>x</mi><mo>+</mo><mi>b</mi>
+<mo>,</mo><mspace width="1em"/><mi>a</mi><mo>=</mo><mfrac><mn>1</mn><mtext>peak</mtext></mfrac>
+<mo>,</mo><mspace width="0.8em"/><mi>b</mi><mo>=</mo><msubsup><mi>&sigma;</mi><mtext>read</mtext><mn>2</mn></msubsup>
+</math></div>
+<p>A straight line in a plot of variance against brightness. Its slope gives the sensor gain and its height at zero
+gives the read noise. This model needs light values, so the operator refuses an <code>srgb</code> picture.</p>
+
+<div class="ex">
+<h4>Worked example: peak = 100</h4>
+<ol>
+  <li><i>x</i> = 0.25. Mean count &lambda; = 100 &times; 0.25 = 25. Standard deviation of the count = &radic;25 = 5.
+      In picture units: 5&nbsp;/&nbsp;100 = 0.05. Signal-to-noise ratio = 0.25&nbsp;/&nbsp;0.05 = 5.</li>
+  <li><i>x</i> = 1. &lambda; = 100. Standard deviation = 10 counts = 0.10. Signal-to-noise ratio = 10.</li>
+  <li>Four times the light gave twice the ratio: the ratio grows with the square root of the light.</li>
+  <li>Add read noise 0.02 at <i>x</i> = 0.25: variance = 0.25&nbsp;/&nbsp;100 + 0.02<sup>2</sup> = 0.0025 + 0.0004 =
+      0.0029. Standard deviation = &radic;0.0029 = 0.0539.</li>
+</ol>
+</div>
+
+<figure>
+<div class="row two">
+  <div><canvas id="p-clean"></canvas><span class="cap">Eight clean grey levels (light values)</span></div>
+  <div><canvas id="p-noisy"></canvas><span class="cap">Shot noise, peak = 50: brighter patches are noisier</span></div>
+</div>
+<div id="fig-poisson-var"></div>
+<figcaption>Variance against clean value for peak = 50. Blue line: shot noise alone, <i>x</i>&nbsp;/&nbsp;50. Orange
+line: with read noise 0.03 added, <i>x</i>&nbsp;/&nbsp;50 + 0.0009. Blue dots: measured in this page on the eight
+noisy patches above (2,304 samples each). Orange dots: the same patches with the read noise added, which are not
+shown.</figcaption>
+</figure>
+
+<figure>
+<div id="fig-pmf"></div>
+<figcaption>At low counts the Poisson law is lopsided, because a count cannot go below zero. Bars: Poisson with
+&lambda; = 3. Curve: the bell curve with the same mean and variance. In deep shadows a Gaussian model is the wrong
+shape even when its &sigma; is right.</figcaption>
+</figure>
+
+<div class="pf">
+  <div><h4>Pass</h4><p>The analyzer fits a line to variance against brightness and recovers slope
+  1&nbsp;/&nbsp;peak and offset &sigma;<sub>read</sub><sup>2</sup> within their standard errors.</p></div>
+  <div class="fail"><h4>Fail</h4><p>It reports one &sigma; for the whole picture. That number is then only the
+  average over whatever brightness the picture happens to have.</p></div>
+</div>
+
+<h3>2.3 Impulse noise</h3>
+<p class="specref">Rule: SPEC.md section 3.4</p>
+<p>Dead pixels, hot pixels and transmission errors do not nudge a value, they replace it. Each pixel is replaced
+with probability <i>p</i>. In the <code>salt_pepper</code> kind the new value is white with probability
+<code>salt_fraction</code> and black otherwise. In the <code>random_value</code> kind it is any value between 0 and
+1. The number of replaced pixels among <i>n</i> follows the binomial law:</p>
+<div class="eq"><math display="block">
+<mtext>mean&#160;</mtext><mo>=</mo><mi>n</mi><mi>p</mi><mo>,</mo><mspace width="1em"/>
+<mtext>standard deviation&#160;</mtext><mo>=</mo><msqrt><mrow><mi>n</mi><mi>p</mi><mo stretchy="false">(</mo><mn>1</mn><mo>&minus;</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></msqrt>
+</math></div>
+
+<div class="ex">
+<h4>Worked example: 256 &times; 256 pixels, <i>p</i> = 0.02</h4>
+<ol>
+  <li><i>n</i> = 65,536. Expected replaced pixels: 65,536 &times; 0.02 = 1,310.7.</li>
+  <li>Standard deviation: &radic;(65,536 &times; 0.02 &times; 0.98) = &radic;1,284.5 = 35.84.</li>
+  <li>Three standard deviations either side: 1,203 to 1,418 replaced pixels.</li>
+  <li>What a plain variance measure would say on a flat 0.5 picture: every replaced pixel is off by 0.5, so the
+      variance is <i>p</i> &times; 0.5<sup>2</sup> = 0.02 &times; 0.25 = 0.005, as much as Gaussian noise of
+      &sigma; = &radic;0.005 = 0.071. Two per cent of the pixels look like seven per cent noise.</li>
+</ol>
+</div>
+
+<figure>
+<div class="row two">
+  <div><canvas id="i-noisy"></canvas><span class="cap">Salt and pepper, <i>p</i> = 0.02</span></div>
+  <div><canvas id="i-mask"></canvas><span class="cap">Ground-truth mask of replaced pixels (white)</span></div>
+</div>
+<figcaption>The mask is saved beside the picture. A detector is scored against it pixel by pixel. Replaced in this
+patch: <span class="live" id="i-stats"></span>.</figcaption>
+</figure>
+
+<div class="pf">
+  <div><h4>Pass</h4><p>The detector finds the masked pixels (high recall) without marking clean ones (high
+  precision), and the Gaussian estimate beside it stays near zero because it uses a robust measure.</p></div>
+  <div class="fail"><h4>Fail</h4><p>The analyzer reports Gaussian noise of about 0.07 on a picture that has none,
+  or flags fine texture as impulses.</p></div>
+</div>
+
+<h3>2.4 Correlated noise</h3>
+<p class="specref">Rule: SPEC.md section 3.5</p>
+<p>Noise that has passed through a filter (a denoiser, a demosaic step, an upscaler) is no longer independent from
+pixel to pixel. Neighbours move together and the grain looks blotchy. gtbench makes it from white noise <i>n</i>,
+one independent bell-curve number per pixel. Each output value is a weighted sum of the noise around it: a Gaussian
+blur along the rows with weights <i>g<sub>k</sub></i> (the taps, of width <code>blur_sigma</code>), then the same
+blur down the columns. Written short that is (<i>g</i>&nbsp;&otimes;&nbsp;<i>g</i>)&nbsp;&ast;&nbsp;<i>n</i>. The sign
+&otimes; says the same weights are used in both directions, and &ast; means &ldquo;filter with&rdquo;, not
+&ldquo;multiply&rdquo;. The result is scaled:</p>
+<div class="eq"><math display="block">
+<mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>&sigma;</mi><mspace width="0.2em"/>
+<mfrac><mrow><mo stretchy="false">(</mo><mi>g</mi><mo>&otimes;</mo><mi>g</mi><mo stretchy="false">)</mo><mo>&ast;</mo><mi>n</mi></mrow><mrow><munder><mo>&sum;</mo><mi>k</mi></munder><msubsup><mi>g</mi><mi>k</mi><mn>2</mn></msubsup></mrow></mfrac>
+</math></div>
+<p>Why that divisor gives a standard deviation of exactly &sigma;: a weighted sum of independent numbers of variance
+1 has a variance equal to the sum of the squared weights. In two dimensions the weights are
+<i>g<sub>a</sub></i>&nbsp;<i>g<sub>b</sub></i>, and the sum of their squares is
+(&sum;<i>g<sub>k</sub></i><sup>2</sup>)<sup>2</sup>. Its square root is the divisor. How strongly two pixels
+<i>d</i> apart move together is the autocorrelation:</p>
+<div class="eq"><math display="block">
+<mi>&rho;</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo>
+<mfrac><mrow><munder><mo>&sum;</mo><mi>k</mi></munder><msub><mi>g</mi><mi>k</mi></msub><mspace width="0.1em"/><msub><mi>g</mi><mrow><mi>k</mi><mo>+</mo><mi>d</mi></mrow></msub></mrow>
+<mrow><munder><mo>&sum;</mo><mi>k</mi></munder><msubsup><mi>g</mi><mi>k</mi><mn>2</mn></msubsup></mrow></mfrac>
+</math></div>
+
+<div class="ex">
+<h4>Worked example: <code>blur_sigma</code> = 1</h4>
+<ol>
+  <li>Taps before normalizing, exp(&minus;<i>k</i><sup>2</sup>&nbsp;/&nbsp;2) for <i>k</i> = 0 to 4: 1, 0.60653,
+      0.13534, 0.01111, 0.00034. Their sum over <i>k</i> = &minus;4 to 4 is 1 + 2 &times; 0.75331 = 2.50662.</li>
+  <li>Normalized taps: <i>g</i><sub>0</sub> = 0.39894, <i>g</i><sub>1</sub> = 0.24197, <i>g</i><sub>2</sub> =
+      0.05399, <i>g</i><sub>3</sub> = 0.00443, <i>g</i><sub>4</sub> = 0.00013.</li>
+  <li>&sum;<i>g<sub>k</sub></i><sup>2</sup> = 0.39894<sup>2</sup> + 2 &times; (0.24197<sup>2</sup> +
+      0.05399<sup>2</sup> + 0.00443<sup>2</sup> + 0.00013<sup>2</sup>) = 0.28213.</li>
+  <li>&rho;(1) pairs every tap with its neighbour. The taps are symmetric, so each pair occurs twice:
+      2 &times; (0.39894 &times; 0.24197 + 0.24197 &times; 0.05399 + 0.05399 &times; 0.00443 + 0.00443 &times;
+      0.00013) = 2 &times; 0.109836 = 0.21967. Divided by 0.28213: &rho;(1) = 0.7786. The correlation between
+      next-door pixels is 0.78.</li>
+  <li>The same sum with taps two and three apart gives &rho;(2) = 0.3679 and &rho;(3) = 0.1054.</li>
+  <li>What a difference-based estimator reads. Many quick estimators look at the difference between each pixel
+      and its right-hand neighbour. Call the two noise values <i>a</i> and <i>b</i>. Then (<i>a</i> &minus;
+      <i>b</i>)<sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i>, and on average the
+      three terms are &sigma;<sup>2</sup>, &sigma;<sup>2</sup> and 2&rho;(1)&sigma;<sup>2</sup>. So the variance
+      of the difference is 2&sigma;<sup>2</sup>(1&nbsp;&minus;&nbsp;&rho;(1)). For white noise &rho;(1) = 0 and
+      halving the variance
+      gives &sigma;<sup>2</sup> back. Here it gives &sigma;<sup>2</sup> &times; 0.2214, so the estimator reports
+      &radic;0.2214 = 0.47 times the true &sigma;.</li>
+</ol>
+</div>
+
+<figure>
+<div class="row two">
+  <div><canvas id="c-white"></canvas><span class="cap">White noise, &sigma; = 0.08</span></div>
+  <div><canvas id="c-corr"></canvas><span class="cap">Correlated noise, same &sigma;, <code>blur_sigma</code> = 1</span></div>
+</div>
+<div id="fig-autocorr"></div>
+<figcaption>Bars: the autocorrelation the formula predicts for <code>blur_sigma</code> = 1. Dots: measured in this
+page along the rows of the right-hand patch. Both patches have the same standard deviation.</figcaption>
+</figure>
+
+<div class="pf">
+  <div><h4>Pass</h4><p>The analyzer reports &sigma; and also that the noise is correlated, with &rho;(1) near
+  0.78.</p></div>
+  <div class="fail"><h4>Fail</h4><p>It reports about 0.47 &sigma; with no warning. That is the fine-detail share
+  of the noise only.</p></div>
+</div>
+
+<h3>2.5 Noise that changes across the picture</h3>
+<p class="specref">Rule: SPEC.md section 3.6</p>
+<p>Real noise is rarely the same everywhere. The <code>sigma_ramp_noise</code> operator lets &sigma; rise linearly
+from the left edge to the right edge and saves the exact &sigma; of every pixel as a map:</p>
+<div class="eq"><math display="block">
+<mi>&sigma;</mi><mo stretchy="false">(</mo><mtext>col</mtext><mo stretchy="false">)</mo><mo>=</mo><msub><mi>&sigma;</mi><mtext>left</mtext></msub><mo>+</mo>
+<mo stretchy="false">(</mo><msub><mi>&sigma;</mi><mtext>right</mtext></msub><mo>&minus;</mo><msub><mi>&sigma;</mi><mtext>left</mtext></msub><mo stretchy="false">)</mo>
+<mfrac><mrow><mtext>col</mtext><mo>+</mo><mn>0.5</mn></mrow><mi>W</mi></mfrac>
+</math></div>
+<p>&ldquo;col&rdquo; is the pixel&rsquo;s column, counted from 0, and <i>W</i> is the picture width. A local estimate over a window of <i>m</i> samples can only be as exact as
+&sigma;&nbsp;/&nbsp;&radic;(2<i>m</i>). For a 16 &times; 16 window that is &sigma;&nbsp;/&nbsp;&radic;512 =
+4.4&nbsp;% of &sigma;, so a heatmap built from such windows is expected to be grainy by about that amount. It is
+one standard error: roughly a third of the windows will be further off than 4.4&nbsp;%, and hardly any by more than
+three times as much.</p>
+
+<figure>
+<div class="row two">
+  <div><canvas id="r-noisy"></canvas><span class="cap">&sigma; rises from 0.01 (left) to 0.12 (right)</span></div>
+  <div><div id="fig-ramp"></div></div>
+</div>
+<figcaption>Right: the stored &sigma; map (line) and the standard deviation measured in this page over blocks of 8
+columns (dots, 768 samples each, standard error 2.6&nbsp;%).</figcaption>
+</figure>
+</section>
+
+<section>
+<h2 id="resize">3. Downscaling and aliasing</h2>
+<p>An upscaler is tested by shrinking a clean picture and asking for the original back. How the picture was shrunk
+decides what the upscaler is up against, so the shrink has to be defined to the last decimal.</p>
+
+<h3>3.1 The rule</h3>
+<p class="specref">Rule: SPEC.md section 3.7</p>
+<p>Take one row. It has <i>N</i> input pixels and <i>M</i> output pixels, so the scale is <i>s</i> =
+<i>N</i>&nbsp;/&nbsp;<i>M</i>. Output pixel <i>i</i> looks at the input around the position</p>
+<div class="eq"><math display="block">
+<msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mi>i</mi><mo>+</mo><mn>0.5</mn><mo stretchy="false">)</mo><mspace width="0.15em"/><mi>s</mi><mo>+</mo><mtext>phase</mtext>
+</math></div>
+<p>and adds up nearby input pixels, each multiplied by a weight. The weight of input pixel <i>j</i>, whose centre is
+at <i>j</i>&nbsp;+&nbsp;0.5, comes from a kernel function <i>k</i>:</p>
+<div class="eq"><math display="block">
+<msub><mtext>weight</mtext><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo>
+<mfrac>
+<mrow><mi>k</mi><mrow><mo>(</mo><mfrac><mrow><mi>j</mi><mo>+</mo><mn>0.5</mn><mo>&minus;</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><mi>w</mi></mfrac><mo>)</mo></mrow></mrow>
+<mrow><munder><mo>&sum;</mo><mi>m</mi></munder><mi>k</mi><mrow><mo>(</mo><mfrac><mrow><mi>m</mi><mo>+</mo><mn>0.5</mn><mo>&minus;</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><mi>w</mi></mfrac><mo>)</mo></mrow></mrow>
+</mfrac>
+</math></div>
+<div class="eq"><math display="block">
+<mi>w</mi><mo>=</mo>
+<mrow><mo>{</mo><mtable columnalign="left left">
+<mtr><mtd><mi>max</mi><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mtd><mtd><mtext>with antialiasing</mtext></mtd></mtr>
+<mtr><mtd><mn>1</mn></mtd><mtd><mtext>without</mtext></mtd></mtr>
+</mtable></mrow>
+</math></div>
+<p>The bottom of the fraction makes the weights sum to 1, so a flat grey stays the same grey. Near the border some
+of the pixels asked for lie outside the picture. They are folded back inside by the boundary rule, which by default
+mirrors the picture at its edge. The stretch <i>w</i> is
+the whole difference between a careful shrink and a careless one. With antialiasing the kernel is widened by the
+scale, so every input pixel gets a say. Without it the kernel keeps its width in input pixels. A narrow kernel
+then skips input pixels altogether (the box skips every second pixel when halving). A wide one such as Lanczos
+still touches every pixel up to a shrink of 6, but it is too narrow, measured in output pixels, to remove stripes
+the new grid cannot hold.</p>
+
+<figure>
+<div id="fig-kernels"></div>
+<figcaption>The kernels gtbench offers. <i>t</i> is the distance from the output position in input pixels, divided
+by the stretch. Negative lobes, as in cubic and Lanczos, keep edges sharper and cause a little overshoot.</figcaption>
+</figure>
+
+<div class="ex">
+<h4>Worked example: the &ldquo;bicubic&rdquo; weights at a half-pixel position</h4>
+<p>Shifting a row by half a pixel (same size, phase 0.5) puts every output centre exactly halfway between two
+input centres. So does halving without antialiasing. The four nearest input
+centres are then at distances <i>t</i> = &minus;1.5, &minus;0.5, 0.5 and 1.5. The cubic kernel with <i>a</i> =
+&minus;0.5 is (<i>a</i>+2)|<i>t</i>|<sup>3</sup> &minus; (<i>a</i>+3)|<i>t</i>|<sup>2</sup> + 1 up to
+|<i>t</i>| = 1, and <i>a</i>|<i>t</i>|<sup>3</sup> &minus; 5<i>a</i>|<i>t</i>|<sup>2</sup> + 8<i>a</i>|<i>t</i>|
+&minus; 4<i>a</i> from 1 to 2.</p>
+<ol>
+  <li><i>k</i>(0.5) = 1.5 &times; 0.125 &minus; 2.5 &times; 0.25 + 1 = 0.1875 &minus; 0.625 + 1 = 0.5625.</li>
+  <li><i>k</i>(1.5) = <i>a</i> &times; (3.375 &minus; 11.25 + 12 &minus; 4) = &minus;0.5 &times; 0.125 =
+      &minus;0.0625.</li>
+  <li>Weights: &minus;0.0625, 0.5625, 0.5625, &minus;0.0625. They already sum to 1.</li>
+  <li>On the input values 0, 1, 1, 1 (just inside the bright side of an edge) the result is
+      0.5625 + 0.5625 &minus; 0.0625 = 1.0625: brighter than anything in the input. That 6&nbsp;% is the mild
+      overshoot bicubic is known for.</li>
+  <li>Doubling a row never lands halfway. With <i>s</i> = &frac12; the output centres are at 0.25, 0.75, 1.25,
+      1.75 and so on, and the input centres at 0.5, 1.5, 2.5, so the nearest input centre is always a quarter of a
+      pixel away. For <i>c</i> = 1.25 the distances are &minus;1.75, &minus;0.75, 0.25 and 1.25 and the weights are
+      &minus;0.0234, 0.2266, 0.8672 and &minus;0.0703, which also sum to 1. Assuming a half-pixel position when
+      doubling is the mistake section 1.1 warns about.</li>
+</ol>
+</div>
+
+<div class="ex">
+<h4>Worked example: halving with and without antialiasing</h4>
+<p>Halving gives <i>s</i> = 2 and <i>c</i><sub>0</sub> = 1. The box kernel is 1 for &minus;0.5 &le; <i>t</i> &lt;
+0.5 and 0 elsewhere.</p>
+<ol>
+  <li>With antialiasing, <i>w</i> = 2. Pixel <i>j</i> counts when &minus;0.5 &le; (<i>j</i> + 0.5 &minus; 1)&nbsp;/&nbsp;2
+      &lt; 0.5, that is for <i>j</i> = 0 and <i>j</i> = 1. Two equal weights, normalized to &frac12; each: the
+      mean of the two pixels. In two dimensions it is the mean of a 2 &times; 2 block.</li>
+  <li>Without antialiasing, <i>w</i> = 1. Pixel <i>j</i> counts when &minus;0.5 &le; <i>j</i> + 0.5 &minus; 1 &lt;
+      0.5, that is for <i>j</i> = 0 only. Every second pixel is thrown away unseen. This is point sampling.</li>
+  <li>Point sampling with phase 0.5 moves <i>c</i><sub>0</sub> to 1.5 and picks <i>j</i> = 1: the other half of
+      the row. In a picture both directions are halved, so each choice of the two phases keeps one quarter of the
+      pixels.</li>
+</ol>
+</div>
+
+<h3>3.2 What survives a shrink</h3>
+<p>Think of the picture as a sum of stripe patterns of different fineness. Fineness is measured in cycles per pixel:
+0.5 is the finest a grid can hold, one pixel light and one dark. After shrinking by <i>s</i> the new grid holds only
+up to 0.5&nbsp;/&nbsp;<i>s</i> cycles per input pixel. This limit is the Nyquist frequency. A stripe pattern finer
+than the limit that still gets through does not vanish. It turns up as a coarser pattern that was never in the
+scene. That is aliasing. A pattern of <i>f</i> cycles per input pixel lands at</p>
+<div class="eq"><math display="block">
+<msub><mi>f</mi><mtext>seen</mtext></msub><mo>=</mo><mo stretchy="false">|</mo><mi>f</mi><mi>s</mi><mo>&minus;</mo><mtext>round</mtext><mo stretchy="false">(</mo><mi>f</mi><mi>s</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo>
+<mspace width="0.5em"/><mtext>cycles per output pixel</mtext>
+</math></div>
+
+<div class="ex">
+<h4>Worked example: a fine pattern becomes a coarse one</h4>
+<ol>
+  <li>Stripes with a period of 2.5 input pixels: <i>f</i> = 1&nbsp;/&nbsp;2.5 = 0.4 cycles per pixel.</li>
+  <li>Point-sample by <i>s</i> = 2: <i>f</i>&nbsp;<i>s</i> = 0.8. The nearest whole number is 1.</li>
+  <li><i>f</i><sub>seen</sub> = |0.8 &minus; 1| = 0.2 cycles per output pixel: a period of 5 output pixels, which
+      is 10 input pixels. The stripes now look four times wider than they are.</li>
+</ol>
+</div>
+
+<figure>
+<div id="fig-freq"></div>
+<figcaption>How much of each stripe frequency gets through when halving with antialiasing. The dashed line is the
+new Nyquist limit, 0.25 cycles per input pixel. Left of it should pass (near 1), right of it should be removed
+(near 0). Point sampling is the flat line at 1: everything passes, and everything right of the limit aliases.</figcaption>
+</figure>
+
+<figure>
+<div class="row two">
+  <div><canvas id="z-ref" class="fit"></canvas><span class="cap">Zone plate, 168 &times; 168: rings get finer outwards</span></div>
+  <div class="note" style="align-self: center">
+    <p>In the full-size picture every ring is real. Even the finest ones, in the corners, are just inside what
+    that grid can hold. After a shrink by 3 the new grid can hold rings only out to about half-way from the centre
+    to the edge. Beyond that radius a correct shrink shows flat grey. Anything else out there was never in the
+    scene.</p>
+  </div>
+  <div><canvas id="z-aa" class="fit"></canvas><span class="cap">Shrunk by 3, Lanczos with antialiasing: rings too fine for the new grid fade to grey</span></div>
+  <div><canvas id="z-pt" class="fit"></canvas><span class="cap">Shrunk by 3, point sampled: false ring centres appear</span></div>
+  <div><canvas id="z-diff-aa" class="fit"></canvas><span class="cap">How much the antialiased picture changes when the sampling moves by one input pixel in x and in y</span></div>
+  <div><canvas id="z-diff" class="fit"></canvas><span class="cap">The same change in the point-sampled picture</span></div>
+</div>
+<figcaption>The zone plate is the standard aliasing test: its local frequency grows steadily with radius, so the
+radius where trouble starts shows the limit directly. In the two lower panels black is no change and bright yellow
+is a change of 1, the whole range from black to white. They show the root of shimmer. When the sampling position
+moves by a fraction of an output pixel, as it does under camera jitter, the false patterns of a point-sampled
+picture change strongly. In the centre, where the rings are coarse enough to be real, any correct shrink also
+changes, because a shifted sample of real detail is different. Further out the antialiased picture stays calm
+because the rings that would alias have been removed. The dark diagonal is where the shift runs along the rings, so
+nothing changes there.</figcaption>
+</figure>
+
+<div class="pf">
+  <div><h4>Pass</h4><p>Given the antialiased input, the upscaler returns the reference with a high score and no
+  rings that are not in the reference. The analyzer flags the point-sampled picture as aliased and the Lanczos one
+  as clean.</p></div>
+  <div class="fail"><h4>Fail</h4><p>The upscaler sharpens the false ring centres into confident detail. In a
+  sequence the same fault shows as crawling edges, which section 8 measures.</p></div>
+</div>
+</section>
+
+<section>
+<h2 id="jpeg">4. Compression blocking</h2>
+<p class="specref">Rule: SPEC.md section 3.8</p>
+<p>JPEG cuts the picture into 8 &times; 8 blocks and treats each block on its own, and older video codecs work in a
+similar way. When the
+compression is strong, neighbouring blocks stop agreeing at their shared border and the grid becomes visible.
+Newer video codecs use several block sizes, predict each block from its neighbours and smooth the borders, so their
+blocking looks different and the fixed block size of 8 below does not apply to them.
+gtbench applies the part of JPEG that loses information and skips the part that only packs bits.</p>
+
+<h3>4.1 The transform</h3>
+<p>Start with one row of 8 values <i>f</i>(0) to <i>f</i>(7). It can be rewritten as a mix of 8 fixed cosine
+waves, where wave <i>u</i> has <i>u</i> half-cycles across the row. The amount of wave <i>u</i> in the row is</p>
+<div class="eq"><math display="block">
+<mi>F</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mspace width="0.15em"/><mi>C</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo>
+<munderover><mo>&sum;</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><mn>7</mn></munderover>
+<mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.2em"/>
+<mi>cos</mi><mfrac><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>u</mi><mi>&pi;</mi></mrow><mn>16</mn></mfrac>
+</math></div>
+<p>with <i>C</i>(0) = 1&nbsp;/&nbsp;&radic;2 and <i>C</i>(<i>u</i>) = 1 otherwise. For <i>u</i> = 0 the cosine is 1
+everywhere, so <i>F</i>(0) is the sum of the row divided by 2&radic;2: the row&rsquo;s average, scaled. A block of
+8 &times; 8 values <i>f</i>(<i>x</i>, <i>y</i>), with 128 subtracted from each, gets the same treatment along its
+rows and then down its columns. That gives 64 patterns, and the amount of pattern (<i>u</i>, <i>v</i>) is</p>
+<div class="eq"><math display="block">
+<mi>F</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mspace width="0.15em"/><mi>C</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mi>C</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo>
+<munderover><mo>&sum;</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><mn>7</mn></munderover>
+<munderover><mo>&sum;</mo><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><mn>7</mn></munderover>
+<mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mspace width="0.2em"/>
+<mi>cos</mi><mfrac><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>u</mi><mi>&pi;</mi></mrow><mn>16</mn></mfrac><mspace width="0.2em"/>
+<mi>cos</mi><mfrac><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>y</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>v</mi><mi>&pi;</mi></mrow><mn>16</mn></mfrac>
+</math></div>
+<p>This is the discrete cosine transform. <i>F</i>(0, 0) carries the block&rsquo;s average and the others carry finer and finer ripples. Nothing is lost yet:
+the 64 amounts give the 64 values back exactly.</p>
+
+<figure>
+<canvas id="dct-basis" style="max-width: 22rem"></canvas>
+<figcaption>The 64 patterns. Top left is the flat one. Patterns get finer to the right (<i>u</i>) and downwards
+(<i>v</i>).</figcaption>
+</figure>
+
+<h3>4.2 Where information is lost</h3>
+<p>Each amount is divided by a step size <i>Q</i>(<i>u</i>, <i>v</i>), rounded to a whole number, and multiplied
+back:</p>
+<div class="eq"><math display="block">
+<msup><mi>F</mi><mo>&prime;</mo></msup><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo>
+<mi>Q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>&sdot;</mo><mtext>round</mtext>
+<mrow><mo>(</mo><mfrac><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>)</mo></mrow>
+</math></div>
+<p>The step sizes come from the standard&rsquo;s table <i>T</i>. The standard has no quality setting. The setting
+<i>q</i> from 1 to 100 scales the table by the rule of the Independent JPEG Group&rsquo;s library:</p>
+<div class="eq"><math display="block">
+<mi>Q</mi><mo>=</mo><mtext>clamp</mtext><mo stretchy="false">(</mo><mrow><mo>&lfloor;</mo><mfrac><mrow><mi>T</mi><mi>S</mi><mo>+</mo><mn>50</mn></mrow><mn>100</mn></mfrac><mo>&rfloor;</mo></mrow><mo>,</mo><mn>1</mn><mo>,</mo><mn>255</mn><mo stretchy="false">)</mo>
+</math></div>
+<div class="eq"><math display="block">
+<mi>S</mi><mo>=</mo>
+<mrow><mo>{</mo><mtable columnalign="left left">
+<mtr><mtd><mo stretchy="false">&lfloor;</mo><mn>5000</mn><mo>/</mo><mi>q</mi><mo stretchy="false">&rfloor;</mo></mtd><mtd><mtext>for&#160;</mtext><mi>q</mi><mo>&lt;</mo><mn>50</mn></mtd></mtr>
+<mtr><mtd><mn>200</mn><mo>&minus;</mo><mn>2</mn><mi>q</mi></mtd><mtd><mtext>otherwise</mtext></mtd></mtr>
+</mtable></mrow>
+</math></div>
+
+<p>The signs &lfloor;&nbsp;&rfloor; mean &ldquo;round down to a whole number&rdquo;, and clamp(<i>v</i>, 1, 255) keeps
+<i>v</i> between 1 and 255.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Quality</th><th class="num"><i>S</i></th><th>First row of the luminance step table</th><th>Flat levels are</th></tr></thead>
+<tbody>
+<tr><td>90</td><td class="num">20</td><td class="mono">3 2 2 3 5 8 10 12</td><td>3&nbsp;/&nbsp;8 = 0.375 codes apart</td></tr>
+<tr><td>50</td><td class="num">100</td><td class="mono">16 11 10 16 24 40 51 61</td><td>16&nbsp;/&nbsp;8 = 2 codes apart</td></tr>
+<tr><td>10</td><td class="num">500</td><td class="mono">80 55 50 80 120 200 255 255</td><td>80&nbsp;/&nbsp;8 = 10 codes apart</td></tr>
+</tbody></table></div>
+
+<div class="ex">
+<h4>Worked example: two flat blocks at quality 50</h4>
+<ol>
+  <li>A block is flat at 131.1 (on the 0 to 255 scale). Subtract 128: every value is 3.1.</li>
+  <li>For a flat block only <i>F</i>(0, 0) is non-zero: &frac14; &times; (1/&radic;2) &times; (1/&radic;2) &times;
+      64 &times; 3.1 = 8 &times; 3.1 = 24.8.</li>
+  <li>The step for <i>F</i>(0, 0) at quality 50 is 16. 24.8&nbsp;/&nbsp;16 = 1.55, which rounds to 2. Multiply
+      back: 32.</li>
+  <li>Undo the transform: 32&nbsp;/&nbsp;8 = 4. Add 128: the block comes back as 132.</li>
+  <li>Its neighbour is flat at 130.9: 8 &times; 2.9 = 23.2, 23.2&nbsp;/&nbsp;16 = 1.45, rounds to 1, back to 16,
+      16&nbsp;/&nbsp;8 = 2, plus 128 = 130.</li>
+  <li>Two blocks that differed by 0.2 now differ by 2. A step ten times larger sits exactly on the block border.
+      That is a blocking artifact.</li>
+</ol>
+</div>
+
+<figure>
+<div class="row two">
+  <div><canvas id="j-src"></canvas><span class="cap">Source</span></div>
+  <div><canvas id="j-90"></canvas><span class="cap">Quality 90</span></div>
+  <div><canvas id="j-50"></canvas><span class="cap">Quality 50</span></div>
+  <div><canvas id="j-10"></canvas><span class="cap">Quality 10</span></div>
+</div>
+<div id="fig-blockiness"></div>
+<figcaption>Below the pictures: the mean jump between horizontally neighbouring pixels at quality 10, sorted by
+where the pair sits in the 8-pixel grid. Pairs that straddle a block border jump far more than the rest. Blue: grid
+starting at column 0. Orange: the same picture compressed with the grid shifted by 3 columns
+(<code>grid_x</code> = 3). The peak moves with the grid, which is how an analyzer finds the grid of a cropped
+picture.</figcaption>
+</figure>
+
+<div class="pf">
+  <div><h4>Pass</h4><p>The analyzer reports a block size of 8, the grid origin stored in the manifest, and a
+  strength that rises as quality falls. On the uncompressed source it reports no grid.</p></div>
+  <div class="fail"><h4>Fail</h4><p>It finds a grid in an uncompressed picture with regular texture, or misses
+  the grid once the picture has been cropped by a few pixels.</p></div>
+</div>
+</section>
+
+<section>
+<h2 id="ringing">5. Ringing</h2>
+<p class="specref">Rule: SPEC.md section 3.10</p>
+<p>Ringing is the ripple that appears beside a sharp edge after fine detail has been cut off abruptly: halos around
+text, echoes along outlines. Upscalers and sharpeners produce it, and so does strong compression.</p>
+
+<h3>5.1 Why a sharp cutoff must ring</h3>
+<p>A filter that removes every stripe pattern finer than <i>f<sub>c</sub></i> cycles per pixel and keeps the rest
+untouched has, in space, the shape</p>
+<div class="eq"><math display="block">
+<mi>h</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>sin</mi><mo stretchy="false">(</mo><mn>2</mn><mi>&pi;</mi><msub><mi>f</mi><mi>c</mi></msub><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><mi>&pi;</mi><mi>t</mi></mrow></mfrac>
+</math></div>
+<p>It swings positive and negative forever. Run it over an edge that jumps from 0 to 1 at <i>t</i> = 0. A filter
+makes each output value as a weighted sum of the input around it, with <i>h</i> as the weights. On the edge the
+input is 0 on one side and 1 on the other, so the output at position <i>t</i> is the sum of all the weights that
+fall on the bright side. As <i>t</i> moves to the right, more of <i>h</i> is included. With weights at ever finer
+steps that sum becomes the area under the curve <i>h</i> to the left of <i>t</i>, which is written with the
+integral sign &int;. Section 5.2 does the same with seven numbers and no integral.</p>
+<p>The result can be followed without working out any integral, because area and slope are opposites. The slope of
+the output <i>S</i> is the weight being added at that moment: <i>S</i>&prime;(<i>t</i>) = <i>h</i>(<i>t</i>). So
+<i>S</i> rises while <i>h</i> is positive and stops rising where <i>h</i> first crosses zero. That is where the
+overshoot peaks. Half of the total area (which is 1) lies left of zero, and the rest is an area that has its own
+name, the sine integral Si:</p>
+<div class="eq"><math display="block">
+<mi>S</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo>
+<munderover><mo>&int;</mo><mn>0</mn><mi>t</mi></munderover><mfrac><mrow><mi>sin</mi><mo stretchy="false">(</mo><mn>2</mn><mi>&pi;</mi><msub><mi>f</mi><mi>c</mi></msub><mi>&tau;</mi><mo stretchy="false">)</mo></mrow><mrow><mi>&pi;</mi><mi>&tau;</mi></mrow></mfrac><mspace width="0.15em"/><mi>d</mi><mi>&tau;</mi>
+<mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>&pi;</mi></mfrac><mspace width="0.15em"/><mtext>Si</mtext><mo stretchy="false">(</mo><mn>2</mn><mi>&pi;</mi><msub><mi>f</mi><mi>c</mi></msub><mi>t</mi><mo stretchy="false">)</mo>
+</math></div>
+<div class="eq"><math display="block">
+<mtext>Si</mtext><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>&int;</mo><mn>0</mn><mi>u</mi></munderover><mfrac><mrow><mi>sin</mi><mspace width="0.1em"/><mi>v</mi></mrow><mi>v</mi></mfrac><mspace width="0.15em"/><mi>d</mi><mi>v</mi>
+</math></div>
+<p>(The second form only renames the variable: <i>v</i> = 2&pi;<i>f<sub>c</sub></i>&tau;.) <i>h</i> is positive
+until 2&pi;<i>f<sub>c</sub>t</i> = &pi;. So the highest point is at <i>t</i> = 1&nbsp;/&nbsp;(2<i>f<sub>c</sub></i>).
+Si has no simpler formula; its values come from tables, and Si(&pi;) = 1.851937. The height of the peak is</p>
+<div class="eq"><math display="block">
+<msub><mi>S</mi><mtext>max</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mrow><mtext>Si</mtext><mo stretchy="false">(</mo><mi>&pi;</mi><mo stretchy="false">)</mo></mrow><mi>&pi;</mi></mfrac>
+<mo>=</mo><mn>0.5</mn><mo>+</mo><mfrac><mn>1.851937</mn><mn>3.141593</mn></mfrac><mo>=</mo><mn>1.08949</mn>
+</math></div>
+<p>The edge overshoots by 8.95&nbsp;% whatever the cutoff is. Lowering the cutoff only makes the ripple wider. This
+is the Gibbs phenomenon.</p>
+
+<h3>5.2 On a pixel grid</h3>
+<p>The operator <code>sinc_lowpass</code> uses the taps <i>h</i>[<i>k</i>] =
+2<i>f<sub>c</sub></i>&nbsp;sinc(2<i>f<sub>c</sub>k</i>) for <i>k</i> = &minus;<i>K</i> to <i>K</i>, with
+sinc(<i>t</i>) = sin(&pi;<i>t</i>)&nbsp;/&nbsp;(&pi;<i>t</i>), divided by their sum. The edge response is the
+running sum of the taps, and the stored truth is how far that sum rises above 1 and falls below 0. Because pixels
+sample the ripple at fixed places, the number depends on the cutoff and the tap count. It is computed from the
+actual taps, never assumed to be 8.95&nbsp;%.</p>
+
+<div class="ex">
+<h4>Worked example: cutoff 0.25, three taps each side</h4>
+<ol>
+  <li>Raw taps. <i>h</i>[0] = 0.5. <i>h</i>[&plusmn;1] = 0.5 &times; sinc(0.5) = 0.5 &times; 0.63662 = 0.31831.
+      <i>h</i>[&plusmn;2] = 0.5 &times; sinc(1) = 0. <i>h</i>[&plusmn;3] = 0.5 &times; sinc(1.5) = 0.5 &times;
+      (&minus;0.21221) = &minus;0.10610.</li>
+  <li>Sum: 0.5 + 2 &times; 0.31831 &minus; 2 &times; 0.10610 = 0.92441.</li>
+  <li>Normalized taps from <i>k</i> = &minus;3 to 3: &minus;0.11478, 0, 0.34434, 0.54088, 0.34434, 0,
+      &minus;0.11478.</li>
+  <li>Running sum: &minus;0.11478, &minus;0.11478, 0.22956, 0.77044, 1.11478, 1.11478, 1.</li>
+  <li>Overshoot = 1.11478 &minus; 1 = 0.115. Undershoot = 0.115. The short filter rings harder than the ideal
+      one.</li>
+</ol>
+</div>
+
+<p>A real filter has to stop somewhere. Cutting the taps off abruptly, as above, is one choice. Another is a
+window: the taps are faded out towards both ends so that the filter ends gently. The Hann window fades them with a
+cosine curve, the Lanczos window with one more sinc. A window shortens how far the ripple reaches. It lowers the
+first overshoot only by making the cutoff less sharp, as the overshoots computed from the taps show:</p>
+<div class="tablewrap"><table>
+<thead><tr><th class="num">Taps each side</th><th class="num">Cutoff</th><th class="num">No window</th><th class="num">Hann window</th><th class="num">Lanczos window</th></tr></thead>
+<tbody>
+<tr><td class="num">3</td><td class="num">0.25</td><td class="num">0.115</td><td class="num">0.015</td><td class="num">0.032</td></tr>
+<tr><td class="num">24</td><td class="num">0.125</td><td class="num">0.104</td><td class="num">0.078</td><td class="num">0.081</td></tr>
+<tr><td class="num">256</td><td class="num">0.05</td><td class="num">0.091</td><td class="num">0.088</td><td class="num">0.088</td></tr>
+</tbody></table></div>
+<p class="note">The long filter keeps a sharp cutoff and nearly the full Gibbs overshoot, window or not. The short
+one gives the overshoot up and blurs more.</p>
+
+<h3>5.3 Sharpening halos</h3>
+<p>The <code>unsharp</code> operator adds back the difference between the picture and a blurred copy:
+<i>y</i> = <i>x</i> + amount &times; (<i>x</i> &minus; <i>g</i>&nbsp;&ast;&nbsp;<i>x</i>). At the first pixel on the
+bright side of a 0-to-1 edge the blur sees the centre tap and everything on its bright side. The taps are symmetric
+and sum to 1, so that is (1 + <i>g</i><sub>0</sub>)&nbsp;/&nbsp;2. The pixel is therefore pushed up by</p>
+<div class="eq"><math display="block">
+<mtext>overshoot</mtext><mo>=</mo><mtext>amount</mtext><mo>&sdot;</mo><mrow><mo>(</mo><mn>1</mn><mo>&minus;</mo><mfrac><mrow><mn>1</mn><mo>+</mo><msub><mi>g</mi><mn>0</mn></msub></mrow><mn>2</mn></mfrac><mo>)</mo></mrow>
+<mo>=</mo><mtext>amount</mtext><mo>&sdot;</mo><mfrac><mrow><mn>1</mn><mo>&minus;</mo><msub><mi>g</mi><mn>0</mn></msub></mrow><mn>2</mn></mfrac>
+</math></div>
+<p>With blur width 1 the centre tap is <i>g</i><sub>0</sub> = 0.39894 (section 2.4), so amount 1 gives an overshoot
+of (1 &minus; 0.39894)&nbsp;/&nbsp;2 = 0.3005: the edge peaks at 1.30.</p>
+
+<figure>
+<div id="fig-ring"></div>
+<figcaption>An edge from 0 to 1 after three filters. Blue curve: the ideal cutoff at 0.125 cycles per pixel, from
+the formula for <i>S</i>(<i>t</i>). Blue dots: the same cutoff as a 24-tap-per-side filter, sampled at pixel
+centres. Orange: <code>unsharp</code> with width 1 and amount 1. Dashed line: the Gibbs level 1.0895.</figcaption>
+</figure>
+
+<figure>
+<div class="row">
+  <div><canvas id="e-clean"></canvas><span class="cap">Clean edges</span></div>
+  <div><canvas id="e-sinc"></canvas><span class="cap">Sharp cutoff at 0.125: ripples beside every edge</span></div>
+  <div><canvas id="e-unsharp"></canvas><span class="cap">Unsharp, width 1, amount 1: one bright and one dark halo</span></div>
+</div>
+<figcaption>The same two filters as in the plot, on a picture with edges between 0.25 and 0.75.</figcaption>
+</figure>
+
+<div class="pf">
+  <div><h4>Pass</h4><p>The analyzer&rsquo;s overshoot reading on a known edge matches the stored
+  <code>step_overshoot</code>. An upscaler&rsquo;s output on the edge charts stays under the overshoot its baseline
+  allows.</p></div>
+  <div class="fail"><h4>Fail</h4><p>Halos reported on a clean edge, or an upscaler that adds a second ripple the
+  reference does not have.</p></div>
+</div>
+</section>
+
+<section>
+<h2 id="banding">6. Banding</h2>
+<p class="specref">Rule: SPEC.md section 3.9</p>
+<p>Storing a value with few bits snaps it to the nearest of a small set of levels. On a smooth gradient the snapping
+shows as visible stairs.</p>
+<div class="eq"><math display="block">
+<mi>y</mi><mo>=</mo><mfrac><mrow><mo stretchy="false">&lfloor;</mo><mi>x</mi><mi>L</mi><mo>+</mo><mn>0.5</mn><mo stretchy="false">&rfloor;</mo></mrow><mi>L</mi></mfrac>
+<mo>,</mo><mspace width="1em"/><mi>L</mi><mo>=</mo><msup><mn>2</mn><mtext>bits</mtext></msup><mo>&minus;</mo><mn>1</mn>
+<mo>,</mo><mspace width="1em"/><mtext>step&#160;</mtext><mi>&Delta;</mi><mo>=</mo><mfrac><mn>1</mn><mi>L</mi></mfrac>
+</math></div>
+<p>The signs &lfloor;&nbsp;&rfloor; round down, so adding 0.5 first rounds to the nearest level. Values outside 0
+to 1 are first clamped to that range. For <i>x</i> inside it the error <i>e</i> = <i>y</i>
+&minus; <i>x</i> always lies within half a step. If the picture sweeps smoothly
+across many levels, every error in that range is equally likely, and its variance is the average of
+<i>e</i><sup>2</sup> over the range:</p>
+<div class="eq"><math display="block">
+<msubsup><mi>&sigma;</mi><mi>e</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mn>1</mn><mi>&Delta;</mi></mfrac>
+<munderover><mo>&int;</mo><mrow><mo>&minus;</mo><mi>&Delta;</mi><mo>/</mo><mn>2</mn></mrow><mrow><mi>&Delta;</mi><mo>/</mo><mn>2</mn></mrow></munderover><msup><mi>e</mi><mn>2</mn></msup><mspace width="0.15em"/><mi>d</mi><mi>e</mi>
+<mo>=</mo><mfrac><mn>1</mn><mi>&Delta;</mi></mfrac><mo>&sdot;</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><msup><mrow><mrow><mo>(</mo><mfrac><mi>&Delta;</mi><mn>2</mn></mfrac><mo>)</mo></mrow></mrow><mn>3</mn></msup>
+<mo>=</mo><mfrac><msup><mi>&Delta;</mi><mn>2</mn></msup><mn>12</mn></mfrac>
+</math></div>
+
+<p>The middle step uses the area under <i>e</i><sup>2</sup>. It comes from <i>e</i><sup>3</sup>&nbsp;/&nbsp;3,
+whose slope is <i>e</i><sup>2</sup>: between &minus;&Delta;/2 and &Delta;/2 the area is
+(&Delta;/2)<sup>3</sup>&nbsp;/&nbsp;3 &minus; (&minus;&Delta;/2)<sup>3</sup>&nbsp;/&nbsp;3 = (2/3)(&Delta;/2)<sup>3</sup>.</p>
+
+<div class="ex">
+<h4>Worked example: 8 bits and 3 bits</h4>
+<ol>
+  <li>8 bits: <i>L</i> = 255, &Delta; = 0.003922. Error standard deviation = &Delta;&nbsp;/&nbsp;&radic;12 =
+      0.001132, which is 0.289 codes. As a signal-to-noise figure: &minus;20&nbsp;log<sub>10</sub>(0.001132) =
+      58.9&nbsp;dB. That is what a smooth 8-bit picture typically scores against its unrounded original. It is an
+      average and not a ceiling: a picture whose values already sit on the 256 levels has no error at all, and a
+      flat patch half a code away from a level has an error of 0.5&nbsp;/&nbsp;255 = 0.00196 everywhere, which is
+      &minus;20&nbsp;log<sub>10</sub>(0.00196) = 54.2&nbsp;dB.</li>
+  <li>3 bits: <i>L</i> = 7, &Delta; = 0.1429, error standard deviation 0.0412.</li>
+  <li>Stair width. A ramp from 0 to 1 across 256 pixels at 3 bits has 8 levels. Each inner level holds for
+      256&nbsp;/&nbsp;7 = 36.6 pixels. The first and last hold for half of that, 18.3 pixels, because only half
+      of their rounding range lies inside 0 to 1.</li>
+</ol>
+</div>
+
+<p>The uniform-error figure is an average over many levels. Inside one stair the error is not random at all, it is
+a slow ramp, and at a stair edge it jumps by a full step. That is why banding is visible at error sizes far below
+visible noise. The operator saves a <code>band_edges</code> mask marking every pixel where the level changes.</p>
+
+<figure>
+<canvas id="b-strips"></canvas>
+<div id="fig-band"></div>
+<figcaption>Top: the same ramp stored with 8 bits (top strip), 5 bits (middle) and 3 bits (bottom). Plot: the ramp (grey), its 3-bit version (blue stairs)
+and the error (orange), which sweeps from +&Delta;/2 to &minus;&Delta;/2 inside each of the six inner stairs. The
+first stair has only the negative half (0 to &minus;&Delta;/2) and the last only the positive half (+&Delta;/2 to
+0).</figcaption>
+</figure>
+
+<div class="pf">
+  <div><h4>Pass</h4><p>The analyzer reports the number of levels and finds the stair edges that the mask marks.
+  An upscaler keeps a banded gradient no worse than it came in.</p></div>
+  <div class="fail"><h4>Fail</h4><p>The stairs are reported as noise of &sigma; = &Delta;/&radic;12, which hides
+  their structure. Or an upscaler sharpens each stair edge into a hard contour.</p></div>
+</div>
+</section>
+
+<section>
+<h2 id="scenes">7. Sequences and their ground truth</h2>
+<p class="specref">Rule: SPEC.md section 4</p>
+<p>A still picture cannot show flicker. For that the suite needs moving scenes where the true motion of every
+pixel is known. Real footage never comes with that knowledge, so gtbench draws its own scenes from simple moving
+layers and writes down everything a renderer would know.</p>
+
+<h3>7.1 Layers</h3>
+<p>A scene is a stack of layers, back to front. Each has a shape (the whole plane, a disk, a rectangle), a texture
+(flat colour, stripes, checker, zone plate, smooth random texture, grey patches) and a motion. In words: take a
+point <i>u</i> of the layer, measured from the layer&rsquo;s own centre, turn it by the layer&rsquo;s angle &theta;,
+stretch it by the zoom <i>s</i>, then move it to the layer&rsquo;s position <i>c</i>. It appears on screen at</p>
+<div class="eq"><math display="block">
+<mi>p</mi><mo>=</mo><mi>c</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.2em"/>
+<mi>Rot</mi><mo stretchy="false">(</mo><mi>&theta;</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>u</mi>
+</math></div>
+<p>where <i>t</i> is the frame number, <i>c</i> the layer&rsquo;s position, <i>s</i> its zoom, &theta; its
+rotation and Rot(&theta;) the turn by that angle. <i>p</i> and <i>u</i> are pairs of coordinates. Because this map can be run backwards, the tool can ask for any screen position: which layer is in front
+here, which point of it, and where was that point one frame ago?</p>
+
+<h3>7.2 Two renderings of every frame</h3>
+<p>The reference frame averages many samples inside each pixel. It is what an ideal camera pixel would record and
+has far less aliasing than the input frame. (Averaging over one pixel weakens the stripes that are too fine for the
+grid but does not remove them all: a stripe at 0.75 cycles per pixel still comes through at 30&nbsp;% strength.) The
+input frame for the upscaler is smaller and takes one sample per pixel, like a game renders. To
+give a temporal upscaler something to work with, the one sample is moved to a different place inside the pixel on
+every frame. This is camera jitter. Over several frames the samples cover the pixel, and an upscaler that knows the
+offsets can combine them into more detail than any single frame holds. gtbench uses the Halton sequence for the
+offsets and stores the offset of every frame.</p>
+
+<figure>
+<div class="row two">
+  <div><div id="fig-jitter"></div></div>
+  <div class="note" style="align-self: center">
+    <p>Halton numbers in base 2 are 1/2, 1/4, 3/4, 1/8, 5/8, 3/8, 7/8, 1/16. In base 3 they are 1/3, 2/3, 1/9,
+    4/9, 7/9, 2/9, 5/9, 8/9. Frame <i>t</i> uses pair number 1&nbsp;+&nbsp;(<i>t</i> mod 8) of these lists, so frame 0 uses
+    the first pair, minus one half each, as its (x, y) offset. The points are spread fairly evenly over the pixel:
+    no two are closer than 0.17 of a pixel, and their average is within 0.06 of the centre.</p>
+  </div>
+</div>
+<figcaption>One low-resolution pixel with the eight sample positions of a jitter period of 8, numbered by frame. The
+cross is the pixel centre. As in the pictures, y grows downwards.</figcaption>
+</figure>
+
+<h3>7.3 What is stored for every pixel of every frame</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Map</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Motion vector</td><td>Add it to a pixel centre to get where that point of the scene was one frame earlier.
+(The convention game engines hand to upscalers.)</td></tr>
+<tr><td>Status</td><td>0: the point was visible a frame ago. 1: it was hidden behind another layer
+(disoccluded). 2: it was outside the frame. 3: first frame, no history.</td></tr>
+<tr><td>Age</td><td>For how many frames in a row the point has been visible. 0 means it appeared this frame.
+Every pixel of the first frame has age 0.</td></tr>
+<tr><td>Layer</td><td>Which layer is in front.</td></tr>
+</tbody></table></div>
+
+<figure>
+<div class="scrollx"><svg viewBox="0 0 640 210" role="img" aria-label="A disk moves right over a still background; the strip it uncovers has no history">
+  <g transform="translate(10,14)">
+    <text x="0" y="0" class="lbl">frame t &minus; 1</text>
+    <rect x="0" y="10" width="290" height="170" class="panelfill axis"/>
+    <circle cx="110" cy="95" r="52" class="nofill axis"/>
+    <circle cx="110" cy="95" r="52" class="f1" opacity="0.22"/>
+    <text x="110" y="99" text-anchor="middle" class="lbl">disk</text>
+    <text x="232" y="40" text-anchor="middle">still background</text>
+  </g>
+  <g transform="translate(336,14)">
+    <text x="0" y="0" class="lbl">frame t</text>
+    <rect x="0" y="10" width="290" height="170" class="panelfill axis"/>
+    <circle cx="110" cy="95" r="52" class="badfill" opacity="0.55"/>
+    <circle cx="110" cy="95" r="52" class="nofill axis dash"/>
+    <circle cx="146" cy="95" r="52" class="panelfill"/>
+    <circle cx="146" cy="95" r="52" class="f1" opacity="0.22"/>
+    <circle cx="146" cy="95" r="52" class="nofill axis"/>
+    <g class="ln k2">
+      <line x1="170" y1="78" x2="140" y2="78"/><path d="M146 73 L136 78 L146 83"/>
+    </g>
+    <circle cx="170" cy="78" r="3" class="f2"/>
+    <line x1="174" y1="76" x2="203" y2="68" class="axis"/>
+    <text x="206" y="68" class="lbl">motion (&minus;v, 0)</text>
+    <circle cx="246" cy="150" r="3" class="f3"/>
+    <text x="238" y="166" text-anchor="end" class="lbl">motion (0, 0)</text>
+    <path d="M40 150 L64 118" class="axis"/>
+    <text x="8" y="166" class="lbl">status 1, age 0</text>
+  </g>
+</svg></div>
+<figcaption>A disk moves right by <i>v</i> pixels per frame over a background that stands still. Orange arrow: a
+point on the disk came from <i>v</i> pixels to the left. Green dot: the background has not moved. Red sliver: the
+part of the background the disk has just uncovered. A frame ago the disk was there, so what the upscaler remembers
+of that spot from the last frame shows the disk and not the background.</figcaption>
+</figure>
+
+<div class="ex">
+<h4>Worked example: disk of radius 10 moving 3 pixels per frame</h4>
+<ol>
+  <li>A pixel on the disk: motion vector (&minus;3, 0), status 0.</li>
+  <li>A background pixel away from the disk: motion vector (0, 0), status 0.</li>
+  <li>A background pixel just behind the disk: its own previous position is itself, but the disk covered that
+      spot a frame ago, so the layer in front there was not the background. Status 1, age 0.</li>
+  <li>On the next frame the same pixel has age 1, then 2, and so on.</li>
+  <li>How much is uncovered per frame: a strip <i>v</i> wide along the disk&rsquo;s height 2<i>r</i>, about
+      2 &times; 10 &times; 3 = 60 pixels. Each frame, 60 pixels must be drawn with no help from the past.</li>
+</ol>
+</div>
+</section>
+
+<section>
+<h2 id="temporal">8. Temporal stability</h2>
+<p class="specref">Rule: SPEC.md section 5</p>
+<p>A sequence is stable when a point of the scene keeps its look as it moves. Scoring that takes three ingredients:
+a way to follow points between frames, a way to separate steady error from changing error, and specific probes for
+the faults temporal upscalers are known for.</p>
+
+<h3>8.1 Following a point: the warp</h3>
+<p>With the motion vector field <i>F<sub>t</sub></i>, the previous frame can be lined up with the current one. The
+warped previous frame is</p>
+<div class="eq"><math display="block">
+<mo stretchy="false">(</mo><msub><mi>W</mi><mi>t</mi></msub><mi>A</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo>
+<mi>A</mi><mo stretchy="false">(</mo><mi>p</mi><mo>+</mo><msub><mi>F</mi><mi>t</mi></msub><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo>
+</math></div>
+<p>The position <i>p</i>&nbsp;+&nbsp;<i>F<sub>t</sub></i>(<i>p</i>) rarely hits a pixel centre, so the value is
+blended from the four nearest pixels in proportion to closeness (bilinear sampling). Pixels whose status is not 0
+are left out of every sum: there is nothing to line them up with. So are pixels whose warped position falls
+outside the outermost pixel centres, where there is nothing to blend from.</p>
+
+<figure>
+<div class="scrollx"><svg viewBox="0 0 640 200" role="img" aria-label="Pixel 10 of the current frame looks back 2.5 pixels and lands on the border between pixels 7 and 8 of the previous frame">
+  <g transform="translate(110,30)">
+    <text x="-100" y="26" class="lbl">frame t &minus; 1</text>
+    <text x="-100" y="126" class="lbl">frame t</text>
+    <rect x="80" y="0" width="160" height="40" class="f1" opacity="0.22"/>
+    <rect x="320" y="100" width="80" height="40" class="f2" opacity="0.22"/>
+    <g class="axis">
+      <rect x="0" y="0" width="80" height="40" class="nofill"/><rect x="80" y="0" width="80" height="40" class="nofill"/>
+      <rect x="160" y="0" width="80" height="40" class="nofill"/><rect x="240" y="0" width="80" height="40" class="nofill"/>
+      <rect x="320" y="0" width="80" height="40" class="nofill"/><rect x="400" y="0" width="80" height="40" class="nofill"/>
+      <rect x="0" y="100" width="80" height="40" class="nofill"/><rect x="80" y="100" width="80" height="40" class="nofill"/>
+      <rect x="160" y="100" width="80" height="40" class="nofill"/><rect x="240" y="100" width="80" height="40" class="nofill"/>
+      <rect x="320" y="100" width="80" height="40" class="nofill"/><rect x="400" y="100" width="80" height="40" class="nofill"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="40" y="-8">6</text><text x="120" y="-8">7</text><text x="200" y="-8">8</text>
+      <text x="280" y="-8">9</text><text x="360" y="-8">10</text><text x="440" y="-8">11</text>
+      <text x="120" y="25" class="lbl">half</text><text x="200" y="25" class="lbl">half</text>
+      <text x="360" y="158" class="lbl">pixel 10, centre 10.5</text>
+      <text x="96" y="62" class="lbl">position 8.0</text>
+    </g>
+    <circle cx="360" cy="120" r="3.5" class="f2"/>
+    <circle cx="160" cy="40" r="3.5" class="f2"/>
+    <g class="ln k2"><line x1="360" y1="120" x2="166" y2="42.4"/><path d="M178 40.5 L166 42.4 L173 52"/></g>
+    <text x="290" y="78" class="lbl">motion &minus;2.5</text>
+  </g>
+</svg></div>
+<figcaption>The worked example as a picture. Pixel 10 of the current frame asks where its point of the scene was one
+frame ago. The motion vector leads to position 8.0, the border between pixels 7 and 8 of the previous frame, so the
+warped value is half of each.</figcaption>
+</figure>
+
+<div class="ex">
+<h4>Worked example: a motion of &minus;2.5 pixels</h4>
+<ol>
+  <li>Pixel 10 has its centre at 10.5. Add the motion: 10.5 &minus; 2.5 = 8.0.</li>
+  <li>Position 8.0 is the border between pixel 7 (centre 7.5) and pixel 8 (centre 8.5), half a pixel from each.</li>
+  <li>Warped value = &frac12; &times; pixel 7 + &frac12; &times; pixel 8 of the previous frame.</li>
+</ol>
+</div>
+
+<h3>8.2 Steady error against changing error</h3>
+<p>Let <i>O<sub>t</sub></i> be the frame under test and <i>R<sub>t</sub></i> the reference. Their difference is the
+error field, and the temporal residual is how much that error changed along each point&rsquo;s path:</p>
+<div class="eq"><math display="block">
+<msub><mi>d</mi><mi>t</mi></msub><mo>=</mo><msub><mi>O</mi><mi>t</mi></msub><mo>&minus;</mo><msub><mi>R</mi><mi>t</mi></msub>
+<mo>,</mo><mspace width="1.2em"/>
+<msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><msub><mi>d</mi><mi>t</mi></msub><mo>&minus;</mo><msub><mi>W</mi><mi>t</mi></msub><msub><mi>d</mi><mrow><mi>t</mi><mo>&minus;</mo><mn>1</mn></mrow></msub>
+</math></div>
+<p>Working on the error instead of on the frames themselves has a purpose. Real scene changes (a light turning on)
+are in <i>O</i> and in <i>R</i> alike and cancel, provided the output follows them in the same frame. So does the
+blur that the warp would add to the picture itself. What is left is the upscaler&rsquo;s error.</p>
+<p>One caution remains. When the motion is not a whole number of pixels, the warp blends neighbouring pixels of the
+old error, which blurs it a little. A perfectly steady error with fine detail then reads a small residual although
+nothing flickers. The second worked example below puts a number on it. The checker reports how much the warp
+blended as a factor <i>q</i>: the sum of the squared blend weights, averaged over the pixels. <i>q</i> is 1 when the
+motion is a whole number of pixels and nothing is blended, &frac12; for a half-pixel offset in one direction and
+&frac14; for half a pixel in both.</p>
+<p>A single number, the persistence, says how alike the error is from one frame to the next:</p>
+<div class="eq"><math display="block">
+<msub><mi>&rho;</mi><mn>1</mn></msub><mo>=</mo>
+<mfrac><mrow><mo>&sum;</mo><msub><mi>d</mi><mi>t</mi></msub><mo>&sdot;</mo><msub><mi>W</mi><mi>t</mi></msub><msub><mi>d</mi><mrow><mi>t</mi><mo>&minus;</mo><mn>1</mn></mrow></msub></mrow>
+<mrow><msqrt><mrow><mo>&sum;</mo><msubsup><mi>d</mi><mi>t</mi><mn>2</mn></msubsup><mo>&sdot;</mo><mo>&sum;</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>W</mi><mi>t</mi></msub><msub><mi>d</mi><mrow><mi>t</mi><mo>&minus;</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></mfrac>
+</math></div>
+<p>The link between the three numbers, when the error has the same strength &sigma;<sub><i>d</i></sub> in both
+frames: expand (<i>a</i> &minus; <i>b</i>)<sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus;
+2<i>ab</i> and average. The first two terms give &sigma;<sub><i>d</i></sub><sup>2</sup> each and the last gives
+2&rho;<sub>1</sub>&sigma;<sub><i>d</i></sub><sup>2</sup>:</p>
+<div class="eq"><math display="block">
+<mtext>mean</mtext><mo stretchy="false">(</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><msubsup><mi>&sigma;</mi><mi>d</mi><mn>2</mn></msubsup><mo stretchy="false">(</mo><mn>1</mn><mo>&minus;</mo><msub><mi>&rho;</mi><mn>1</mn></msub><mo stretchy="false">)</mo>
+</math></div>
+
+<div class="tablewrap"><table>
+<thead><tr><th>Persistence</th><th>Residual</th><th>What it looks like</th></tr></thead>
+<tbody>
+<tr><td>near 1</td><td>small: &radic;(2(1 &minus; &rho;<sub>1</sub>)) &times; error</td><td>The error rides along with the picture. Not flicker. It can be harmless softness or a ghost: this number cannot tell them apart, the ghost weights of section 8.4 and the error picture can.</td></tr>
+<tr><td>near 0</td><td>&radic;2 &times; error</td><td>Fresh error every frame: boiling, shimmer.</td></tr>
+<tr><td>near &minus;1</td><td>2 &times; error</td><td>The error flips sign each frame: strobing, often locked to the jitter.</td></tr>
+</tbody></table></div>
+<p>Two cautions about the three rows above. The residual is small only when the persistence is very close to 1:
+at 0.94 it is still 0.35 of the error, at 0.99 it is 0.14. And the residual column assumes the error is equally
+strong in both frames. In general mean(<i>r</i><sup>2</sup>) = <i>E</i><sub>now</sub><sup>2</sup> +
+<i>E</i><sub>before</sub><sup>2</sup> &minus; 2&rho;<sub>1</sub><i>E</i><sub>now</sub><i>E</i><sub>before</sub>,
+with <i>E</i><sub>now</sub> and <i>E</i><sub>before</sub> the error strengths in the two frames. An error that is
+fading, such as fresh pixels settling, has a larger <i>E</i><sub>before</sub> behind it, and its residual can
+exceed &radic;2 times the current error: the last row of the picture table further down reads 1.9 times.</p>
+
+<div class="ex">
+<h4>Worked example: shimmer of &sigma; = 0.02</h4>
+<ol>
+  <li>The output is the reference plus new noise of &sigma; = 0.02 on every frame. Error strength: 0.02.</li>
+  <li>If the motion is a whole number of pixels, the warp just moves the old noise. Old and new noise are
+      independent, so their variances add: mean(<i>r</i><sup>2</sup>) = 0.02<sup>2</sup> + 0.02<sup>2</sup> =
+      0.0008, residual = 0.0283. Persistence 0.</li>
+  <li>If the motion ends half a pixel off in one direction, the warp averages two old noise samples. The
+      average of two has half the variance: mean(<i>r</i><sup>2</sup>) = 0.02<sup>2</sup> + 0.02<sup>2</sup>&nbsp;/&nbsp;2
+      = 0.0006, residual = 0.0245. The checker reports the blend factor <i>q</i> (here &frac12;) so the two
+      cases are not confused.</li>
+</ol>
+</div>
+
+<div class="ex">
+<h4>Worked example: a steady error that the warp blurs</h4>
+<ol>
+  <li>The error is a stripe pattern with a period of 4 pixels, which is 0.25 cycles per pixel. It is the same on
+      every frame and moves with the picture, half a pixel per frame.</li>
+  <li>The warp looks half-way between two pixels of the old error and takes the mean of the two. For a wave of
+      <i>f</i> cycles per pixel, the mean of two samples half a pixel either side of a point is the wave&rsquo;s
+      value at that point times cos(&pi;<i>f</i>). Here that is cos(&pi; &times; 0.25) = 0.71.</li>
+  <li>The warped old error is therefore 0.71 times the new one, and the residual is 1 &minus; 0.71 = 0.29 of the
+      error, although nothing flickered. Coarser detail suffers less: at 0.05 cycles per pixel the factor is
+      cos(&pi; &times; 0.05) = 0.99.</li>
+</ol>
+</div>
+
+<figure class="wide">
+<div class="tablewrap"><table id="sim-table">
+<thead><tr><th>Output and its readings</th><th>Frame</th><th>Error |<i>d</i>|</th><th>Residual |<i>r</i>|</th></tr></thead>
+<tbody></tbody></table></div>
+<figcaption>A small scene computed in this page: a textured disk moves 2 pixels per frame over a still textured
+background, 96 &times; 64 pixels, 12 frames, frame 11 shown. Each row is a different faulty output. Heat pictures
+share one scale, black is 0 and bright is 0.12 or more. The shimmer has the largest error and a residual &radic;2
+times as large. The steady blur has about half that error, and a residual about a third of its error, which comes
+from the moving disk edge passing over the blurred background. The ghost has the same high persistence as the blur.
+Its error sits wherever the picture changed at that screen position: all over the textured disk, whose every pixel
+changes as it moves, and more faintly in the trail behind it.</figcaption>
+</figure>
+
+<h3>8.3 The rhythm of the error</h3>
+<p>Following one point through <i>n</i> frames gives a short series of errors
+<i>D</i><sub>0</sub>, &hellip;, <i>D</i><sub><i>n</i>&minus;1</sub>. Comparing that series with waves of different
+speeds tells flicker of different kinds apart. Take a wave that completes <i>j</i> cycles in the <i>n</i> frames.
+Multiply each error by the wave&rsquo;s value on its frame and add up. Do the same with the wave shifted by a
+quarter cycle, which is the sine in place of the cosine:</p>
+<div class="eq"><math display="block">
+<msub><mi>c</mi><mi>j</mi></msub><mo>=</mo><munderover><mo>&sum;</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>&minus;</mo><mn>1</mn></mrow></munderover>
+<msub><mi>D</mi><mi>k</mi></msub><mspace width="0.2em"/><mi>cos</mi><mfrac><mrow><mn>2</mn><mi>&pi;</mi><mi>j</mi><mi>k</mi></mrow><mi>n</mi></mfrac>
+<mo>,</mo><mspace width="1.2em"/>
+<msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><munderover><mo>&sum;</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>&minus;</mo><mn>1</mn></mrow></munderover>
+<msub><mi>D</mi><mi>k</mi></msub><mspace width="0.2em"/><mi>sin</mi><mfrac><mrow><mn>2</mn><mi>&pi;</mi><mi>j</mi><mi>k</mi></mrow><mi>n</mi></mfrac>
+</math></div>
+<p>If the errors follow that wave, wherever it starts, one of the two sums is large. If they do not, positive and
+negative products cancel and both sums are small. The strength of rhythm <i>j</i> is</p>
+<div class="eq"><math display="block">
+<msub><mi>P</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msubsup><mi>c</mi><mi>j</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>j</mi><mn>2</mn></msubsup></mrow><msup><mi>n</mi><mn>2</mn></msup></mfrac>
+</math></div>
+<p>(SPEC.md writes the same thing in one line with a complex exponential.)</p>
+
+<div class="ex">
+<h4>Worked example: three errors of the same size, <i>n</i> = 8</h4>
+<ol>
+  <li>Steady error <i>e</i> on every frame. For <i>j</i> = 0 the cosine is 1 on every frame and the sine is 0, so
+      <i>c</i><sub>0</sub> = 8<i>e</i> and <i>s</i><sub>0</sub> = 0: <i>P</i><sub>0</sub> =
+      64<i>e</i><sup>2</sup>&nbsp;/&nbsp;64 = <i>e</i><sup>2</sup>. For every other <i>j</i> the cosine and the
+      sine run through whole cycles, their eight values add up to 0, and so both sums are 0. All the strength
+      sits at rhythm 0: no flicker.</li>
+  <li>Alternating error +<i>e</i>, &minus;<i>e</i>, +<i>e</i>, &hellip; For <i>j</i> = 4 the cosine
+      cos(&pi;<i>k</i>) is also +1, &minus;1, +1, &hellip;, so every product is +<i>e</i> and
+      <i>c</i><sub>4</sub> = 8<i>e</i>. The sine sin(&pi;<i>k</i>) is 0 on every frame. <i>P</i><sub>4</sub> =
+      <i>e</i><sup>2</sup>, everything else 0. All the strength sits at the fastest rhythm.</li>
+  <li>Fresh noise of strength &sigma; each frame spreads evenly: every <i>P<sub>j</sub></i> averages
+      &sigma;<sup>2</sup>&nbsp;/&nbsp;8.</li>
+</ol>
+</div>
+
+<figure>
+<div id="fig-spectrum"></div>
+<figcaption>Rhythm strengths measured in this page for three faults of equal error size 0.03 on a still scene, 8
+frames. Rhythm 4 of 8 is the frame-to-frame alternation. A fault locked to an 8-frame jitter cycle puts its
+strength on these exact bars, which is why the window should match the jitter period. Only rhythms 0 to 4 are
+drawn: 5, 6 and 7 mirror 3, 2 and 1, so for noise the drawn bars add up to 5/8 of the error power.</figcaption>
+</figure>
+
+<h3>8.4 Ghosting</h3>
+<p>A temporal upscaler mixes each new frame with what it remembers. If it remembers without following the motion,
+old pictures bleed through where things moved: a trail. The simplest such mixer keeps a share &alpha; of its own
+last output:</p>
+<div class="eq"><math display="block">
+<msub><mi>O</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>&minus;</mo><mi>&alpha;</mi><mo stretchy="false">)</mo><msub><mi>R</mi><mi>t</mi></msub><mo>+</mo><mi>&alpha;</mi><msub><mi>O</mi><mrow><mi>t</mi><mo>&minus;</mo><mn>1</mn></mrow></msub>
+</math></div>
+<p>Put the same formula in for <i>O</i><sub><i>t</i>&minus;1</sub>, then again, and the output unrolls into a
+weighted pile of past references:</p>
+<div class="eq"><math display="block">
+<msub><mi>O</mi><mi>t</mi></msub><mo>=</mo><munder><mo>&sum;</mo><mrow><mi>k</mi><mo>&ge;</mo><mn>0</mn></mrow></munder>
+<mo stretchy="false">(</mo><mn>1</mn><mo>&minus;</mo><mi>&alpha;</mi><mo stretchy="false">)</mo><msup><mi>&alpha;</mi><mi>k</mi></msup><msub><mi>R</mi><mrow><mi>t</mi><mo>&minus;</mo><mi>k</mi></mrow></msub>
+</math></div>
+<p>The weights sum to 1, so subtracting <i>R<sub>t</sub></i> can be done term by term, and the <i>k</i> = 0 term
+drops out:</p>
+<div class="eq"><math display="block">
+<msub><mi>d</mi><mi>t</mi></msub><mo>=</mo><munder><mo>&sum;</mo><mrow><mi>k</mi><mo>&ge;</mo><mn>1</mn></mrow></munder>
+<msub><mi>h</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>R</mi><mrow><mi>t</mi><mo>&minus;</mo><mi>k</mi></mrow></msub><mo>&minus;</mo><msub><mi>R</mi><mi>t</mi></msub><mo stretchy="false">)</mo>
+<mo>,</mo><mspace width="1em"/><msub><mi>h</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>&minus;</mo><mi>&alpha;</mi><mo stretchy="false">)</mo><msup><mi>&alpha;</mi><mi>k</mi></msup>
+</math></div>
+<p>The error is a mix of &ldquo;old frame minus current frame&rdquo; pictures, taken at the same screen position.
+The checker turns this around: it measures those difference pictures from the reference, and finds by least squares
+the weights <i>h<sub>k</sub></i> that best explain the error (the weights for which the squared leftover, summed
+over the pixels, is smallest), using only pixels where the picture changed by more
+than 0.02 since the last frame. An output equal to the reference gives weights of 0, and one with only fresh noise
+gives weights near 0. A ghosting one gives positive weights that fade steadily with <i>k</i>. A steady blur is not
+clean in this sense. Near moving detail the blur&rsquo;s error looks partly like these difference pictures, so the
+fit hands it some weight: in the small scene above the blur&rsquo;s weights jump between positive and negative and
+sum to about 0.2, against 0.6 for the ghost. The weights are therefore a hint for a person who reads the report,
+and their pattern matters as much as their sum. Section 10 says why they do not decide a pass or a fail.</p>
+
+<div class="ex">
+<h4>Worked example: &alpha; = 0.6</h4>
+<ol>
+  <li><i>h</i><sub>1</sub> = 0.4 &times; 0.6 = 0.24. <i>h</i><sub>2</sub> = 0.4 &times; 0.36 = 0.144.
+      <i>h</i><sub>3</sub> = 0.0864. <i>h</i><sub>4</sub> = 0.0518.</li>
+  <li>Each weight is 0.6 times the one before: the ratio of neighbouring weights reads off &alpha; directly.</li>
+  <li>All weights together: 0.4 &times; (0.6 + 0.36 + 0.216 + &hellip;). The bracket is a geometric series: each
+      term is 0.6 times the one before, and such a sum equals its first term divided by (1 &minus; ratio), here
+      0.6&nbsp;/&nbsp;(1 &minus; 0.6) = 1.5. So the weights sum to 0.4 &times; 1.5 = 0.6. At a pixel that has
+      just changed, 60&nbsp;% of what is shown is old picture.</li>
+</ol>
+</div>
+
+<figure>
+<div id="fig-ghost"></div>
+<figcaption>Ghost weights by age of the old frame. Bars: the formula for &alpha; = 0.6. Orange dots: weights fitted in this
+page from the ghost row of the table above, using six old frames. Grey dots: the same fit on the shimmer row, where
+there is no ghost. Green dots: the same fit on the blur row, which has no ghost either but does not read zero. The
+orange dots do not sit exactly on the bars because the mixer remembers more than six frames. The weight of all older
+frames, 0.6<sup>7</sup> = 0.028, has to go somewhere. If every older frame looked like the sixth, all of it would
+land on the last dot: 0.0187 + 0.028 = 0.0467, which is what that dot reads. In a moving scene older frames do not
+look alike, so some of it also shifts dots 4 and 5. The sum of the six weights, 0.60, is the reliable
+figure.</figcaption>
+</figure>
+
+<h3>8.5 Recovery after a disocclusion</h3>
+<p>Freshly uncovered pixels (section 7.3) have no history, so an upscaler has to make them from one frame alone.
+They are noisier or blurrier at first and improve as history builds up. The checker sorts pixels by age and reports
+the error for each age. Pixels that have been visible since the first frame are left out of the ages of the curve. Their
+error shows how the sequence starts, and there are so many of them that they would hide the uncovered ones:</p>
+<div class="eq"><math display="block">
+<mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mtext>mean of&#160;</mtext><msubsup><mi>d</mi><mi>t</mi><mn>2</mn></msubsup><mtext>&#160;over pixels of age&#160;</mtext><mi>a</mi></mrow></msqrt>
+</math></div>
+<p>Two numbers summarise the curve: the penalty <i>E</i>(0)&nbsp;/&nbsp;<i>E</i><sub>&infin;</sub>, where
+<i>E</i><sub>&infin;</sub> is the error of long-settled pixels, and the number of frames until <i>E</i>(<i>a</i>)
+is within 10&nbsp;% of <i>E</i><sub>&infin;</sub>.</p>
+
+<div class="ex">
+<h4>Worked example: fresh error 0.05 that shrinks by 0.6 per frame over a floor of 0.004</h4>
+<ol>
+  <li>Independent errors add in squares: <i>E</i>(<i>a</i>) = &radic;((0.05 &times; 0.6<sup><i>a</i></sup>)<sup>2</sup>
+      + 0.004<sup>2</sup>).</li>
+  <li><i>E</i>(0) = &radic;(0.0025 + 0.000016) = 0.0502. Penalty = 0.0502&nbsp;/&nbsp;0.004 = 12.5.</li>
+  <li>Recovered means <i>E</i>(<i>a</i>) &le; 1.1 &times; 0.004 = 0.0044. <i>E</i>(6) = &radic;(0.00233<sup>2</sup>
+      + 0.004<sup>2</sup>) = 0.00463, not yet. <i>E</i>(7) = &radic;(0.00140<sup>2</sup> + 0.004<sup>2</sup>) =
+      0.00424, recovered. Frames to recover: 7.</li>
+</ol>
+</div>
+
+<figure>
+<div id="fig-recover"></div>
+<div id="fig-recover-zoom"></div>
+<figcaption>Error against pixel age for the worked example. Curve: the formula. Dots: measured in this page on the
+small scene with that fault injected, pooled over frames. Dashed line: 1.1 times the floor. The lower plot is the
+same curve from age 4 on with a finer scale, where the step from &ldquo;not yet&rdquo; at age 6 to
+&ldquo;recovered&rdquo; at age 7 can be seen on the curve. Few pixels reach the higher ages in 12 frames, so the dots
+scatter: the one at age 7 lies just above the line by chance.</figcaption>
+</figure>
+
+<h3>8.6 Whole-frame flicker</h3>
+<p>The plainest fault: the whole picture gets brighter and darker. With <i>g<sub>t</sub></i> = mean(<i>O<sub>t</sub></i>)
+&minus; mean(<i>R<sub>t</sub></i>), the flicker figure is the root mean square of
+<i>g<sub>t</sub></i> &minus; <i>g</i><sub><i>t</i>&minus;1</sub>.</p>
+<div class="ex">
+<h4>Worked example: gain alternating by &plusmn;2&nbsp;% on a scene of mean 0.5</h4>
+<ol>
+  <li><i>O<sub>t</sub></i> = <i>R<sub>t</sub></i> &times; (1 &plusmn; 0.02), so <i>g<sub>t</sub></i> = &plusmn;0.02
+      &times; 0.5 = &plusmn;0.01.</li>
+  <li>From one frame to the next <i>g</i> jumps from +0.01 to &minus;0.01: a change of 0.02 every time.</li>
+  <li>Flicker = 0.02 = 2 &times; amplitude &times; mean.</li>
+</ol>
+</div>
+
+<h3>8.7 Which fault moves which number</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Fault put in on purpose</th><th>Reading that must respond</th><th>Reading that must stay quiet</th></tr></thead>
+<tbody>
+<tr><td>None (output = reference)</td><td>nothing</td><td>every error figure is exactly 0</td></tr>
+<tr><td>Steady blur</td><td>error, with persistence near 1; on a moving scene the ghost weights also leak a little (section 8.4)</td><td>flicker; the residual stays well below the error</td></tr>
+<tr><td>Fresh noise each frame</td><td>residual = &radic;(1 + <i>q</i>) &times; &sigma;, persistence near 0, flat rhythm bars</td><td>ghost weights, flicker</td></tr>
+<tr><td>Alternating gain</td><td>flicker = 2 &times; amplitude &times; mean, rhythm bar <i>n</i>/2</td><td>ghost weights</td></tr>
+<tr><td>History kept without motion</td><td>ghost weights (1 &minus; &alpha;)&alpha;<sup><i>k</i></sup></td><td>error where nothing moved</td></tr>
+<tr><td>History kept through disocclusions</td><td>error on status 1 pixels</td><td>error on long-settled pixels, apart from warp blur</td></tr>
+<tr><td>Noisy fresh pixels</td><td><i>E</i>(<i>a</i>) = &sigma; &times; decay<sup><i>a</i></sup></td><td>error at high age</td></tr>
+</tbody></table></div>
+<p class="note"><i>q</i> is the mean sum of squared blend weights of the warp: 1 for whole-pixel motion, &frac12;
+for a half-pixel offset in one direction, &frac14; for half a pixel in both. The noisy-fresh-pixels fault has no
+floor of its own. The worked example in section 8.5 adds a floor of 0.004 so that there is a settled level to recover
+to.</p>
+
+<div class="pf">
+  <div><h4>Pass</h4><p>Each fault put in on purpose moves its own reading by the predicted amount and leaves the
+  readings in the right-hand column quiet. An upscaler under test then gets the same readings, compared with its
+  stored baseline.</p></div>
+  <div class="fail"><h4>Fail</h4><p>A reading that answers to the wrong fault: a residual that rises under a steady
+  blur on a still scene, or ghost weights that stay near zero while 60&nbsp;% of the old picture shows
+  through.</p></div>
+</div>
+</section>
+
+<section>
+<h2 id="quality">9. Picture quality scores</h2>
+<p>Two standard scores compare an output frame with its reference.</p>
+<div class="eq"><math display="block">
+<mtext>PSNR</mtext><mo>=</mo><mo>&minus;</mo><mn>10</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo stretchy="false">(</mo><mtext>mean</mtext><mo stretchy="false">(</mo><msup><mrow><mo stretchy="false">(</mo><mi>O</mi><mo>&minus;</mo><mi>R</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mspace width="0.4em"/><mtext>dB</mtext>
+</math></div>
+<p>PSNR is the mean squared error on a logarithmic scale. Halving the typical (root mean square) error divides
+the mean squared error by four and adds 6.02&nbsp;dB. It treats every kind of error alike. For a whole sequence
+gtbench adds up the squared errors of all frames before taking the logarithm, so one perfect frame cannot make the
+score infinite. SSIM (Wang and others, 2004) instead compares small windows by brightness, contrast and
+structure:</p>
+<div class="eq"><math display="block">
+<mtext>SSIM</mtext><mo>=</mo>
+<mfrac><mrow><mo stretchy="false">(</mo><mn>2</mn><msub><mi>&mu;</mi><mi>O</mi></msub><msub><mi>&mu;</mi><mi>R</mi></msub><mo>+</mo><msub><mi>C</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>&sigma;</mi><mrow><mi>O</mi><mi>R</mi></mrow></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow>
+<mrow><mo stretchy="false">(</mo><msubsup><mi>&mu;</mi><mi>O</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>&mu;</mi><mi>R</mi><mn>2</mn></msubsup><mo>+</mo><msub><mi>C</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msubsup><mi>&sigma;</mi><mi>O</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>&sigma;</mi><mi>R</mi><mn>2</mn></msubsup><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mfrac>
+</math></div>
+<p>&mu; are window means, &sigma;<sup>2</sup> window variances, &sigma;<sub><i>OR</i></sub> the covariance,
+<i>C</i><sub>1</sub> = 0.01<sup>2</sup> and <i>C</i><sub>2</sub> = 0.03<sup>2</sup>. The window is an 11 &times; 11
+Gaussian of width 1.5, and the score is the mean over the picture. The first bracket on top and the first below
+compare brightness, through the window means. The second pair compares contrast and structure, through the
+variances and the covariance. The covariance is the average of the product of the two windows&rsquo; deviations
+from their means: large when the two vary together, zero when they vary independently. <i>C</i><sub>1</sub> and
+<i>C</i><sub>2</sub> are small constants that prevent a division by almost zero in flat or dark windows.</p>
+
+<div class="ex">
+<h4>Worked example: same PSNR, different SSIM</h4>
+<p>Take a flat patch of value 0.5 and damage it in two ways that both have a root mean square error of 0.05, so
+both score 26.02&nbsp;dB.</p>
+<ol>
+  <li>Brightness shift of +0.05. Window means are 0.55 and 0.5, variances and covariance are 0. The second
+      bracket pair is <i>C</i><sub>2</sub>&nbsp;/&nbsp;<i>C</i><sub>2</sub> = 1. The first is (2 &times; 0.55
+      &times; 0.5 + 0.0001)&nbsp;/&nbsp;(0.3025 + 0.25 + 0.0001) = 0.5501&nbsp;/&nbsp;0.5526 = 0.9955.
+      SSIM = 0.9955: almost perfect.</li>
+  <li>Noise of &sigma; = 0.05. Window means agree, so the first pair is 1. The output variance is 0.0025, the
+      reference variance and the covariance are 0: 0.0009&nbsp;/&nbsp;(0.0025 + 0.0009) = 0.265 for a window that
+      sees exactly the full variance. Real windows are small. Each one measures a slightly different and on
+      average slightly smaller variance, so the mean over a picture comes out a little higher, about 0.28. Either
+      way: poor.</li>
+</ol>
+<p>The two scores answer different questions, so reports carry both.</p>
+</div>
+
+<figure>
+<div class="row">
+  <div><canvas id="q-clean"></canvas><span class="cap">Reference: flat 0.5</span></div>
+  <div><canvas id="q-shift"></canvas><span class="cap">Brighter by 0.05. <span class="live" id="q-shift-score"></span></span></div>
+  <div><canvas id="q-noise"></canvas><span class="cap">Noise of &sigma; = 0.05. <span class="live" id="q-noise-score"></span></span></div>
+</div>
+<figcaption>The two damaged patches of the worked example, 96 &times; 96 pixels, with both scores computed in this
+page over the whole patch. Almost the same error size gives almost the same PSNR and very different SSIM.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2 id="passfail">10. How pass and fail are decided</h2>
+<p>There are four kinds of check, and they are judged differently.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Kind</th><th>Example</th><th>Passes when</th></tr></thead>
+<tbody>
+<tr><td>Exact fact</td><td>Block size, grid origin, number of levels</td><td>The answer equals the manifest.</td></tr>
+<tr><td>Detection against a mask</td><td>Which pixels were replaced, where the stair edges are</td><td>Recall and precision against the stored mask are no worse than the baseline. This cannot be exact: a replaced pixel can receive a value equal or close to the one it had, and no detector can find that.</td></tr>
+<tr><td>Estimate of a random quantity</td><td>&sigma;, Poisson slope, impulse share</td><td>|estimate &minus; truth| &le; 3 standard errors of the estimator in use, plus any bias the estimator documents. The standard errors are below.</td></tr>
+<tr><td>Regression of an upscaler</td><td>Error, residual, shimmer, flicker, PSNR, SSIM, error of uncovered pixels</td><td>No judged figure is worse than the stored baseline by more than its allowance (SPEC.md section 9.2). The first accepted run of a new upscaler sets its baseline.</td></tr>
+</tbody></table></div>
+<p>The standard error depends on the method and on the noise, so the band has to be taken from the estimator
+that was actually used:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Estimate</th><th>Standard error</th><th>Holds when</th></tr></thead>
+<tbody>
+<tr><td>Mean</td><td>&sigma;&nbsp;/&nbsp;&radic;<i>N</i></td><td>independent samples</td></tr>
+<tr><td>Standard deviation, plain formula</td><td>&sigma;&nbsp;/&nbsp;&radic;(2<i>N</i>)</td><td>independent bell-curve samples</td></tr>
+<tr><td>Standard deviation, robust (from the median absolute deviation)</td><td>1.65 &times; &sigma;&nbsp;/&nbsp;&radic;(2<i>N</i>)</td><td>independent bell-curve samples; the robust method pays for ignoring outliers</td></tr>
+<tr><td>Standard deviation of correlated noise</td><td>&sigma;&nbsp;/&nbsp;&radic;(2<i>N</i>) &times; &radic;(&sum;&rho;<sup>2</sup>)</td><td>the sum runs over every offset in both directions</td></tr>
+<tr><td>Share</td><td>&radic;(<i>p</i>(1 &minus; <i>p</i>)&nbsp;/&nbsp;<i>n</i>)</td><td>independent decisions</td></tr>
+<tr><td>Slope of a fitted line</td><td><math><mfrac><msqrt><mrow><mo>&sum;</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>&minus;</mo><mover><mi>x</mi><mo>&macr;</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msubsup><mtext>SE</mtext><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt><mrow><mo>&sum;</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>&minus;</mo><mover><mi>x</mi><mo>&macr;</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></mfrac></math></td><td>an ordinary least-squares line through points (<i>x<sub>i</sub></i>, <i>v<sub>i</sub></i>) whose values have standard errors SE<sub><i>i</i></sub>; <i>x&#772;</i> is the mean of the <i>x<sub>i</sub></i></td></tr>
+</tbody></table></div>
+<div class="ex">
+<h4>Worked example: the band for the correlated noise of section 2.4</h4>
+<ol>
+  <li>Neighbouring pixels repeat each other, so 65,536 pixels carry fewer than 65,536 independent values.</li>
+  <li>Along one direction the squared correlations add up to 1 + 2 &times; (0.7786<sup>2</sup> +
+      0.3679<sup>2</sup> + 0.1054<sup>2</sup> + 0.0183<sup>2</sup>) = 1 + 2 &times; 0.7530 = 2.506.</li>
+  <li>The noise was made with the same blur in both directions, so the sum over all offsets is 2.506<sup>2</sup> =
+      6.28, and its square root is 2.51.</li>
+  <li>The standard error of section 2.1 grows from 0.000138 to 2.51 &times; 0.000138 = 0.000346. The band for
+      &sigma; = 0.05 on a 256 &times; 256 patch is 0.04896 to 0.05104, two and a half times wider than for white
+      noise. An analyzer judged by the white-noise band would often fail without being wrong.</li>
+</ol>
+</div>
+<p>No single threshold says &ldquo;this upscaler flickers&rdquo; for every scene, so the suite does not pretend to
+have one. What it does have is the table in section 8.7: for each fault put in on purpose, the reading is known in
+advance, and the checker&rsquo;s own tests demand it. Every statistical test in the tool also has a twin that feeds
+in data known to be wrong by a stated amount and demands a failure. A check that cannot fail proves nothing.</p>
+
+<div class="pf stack">
+  <div><h4>A passing report reads</h4>
+  <table class="mono">
+  <thead><tr><th>figure</th><th class="num">value</th><th class="num">baseline</th><th class="num">allowed</th><th></th></tr></thead>
+  <tbody>
+  <tr><td>error</td><td class="num">0.0061</td><td class="num">0.0060</td><td class="num">0.0065</td><td>pass</td></tr>
+  <tr><td>residual</td><td class="num">0.0019</td><td class="num">0.0019</td><td class="num">0.0024</td><td>pass</td></tr>
+  <tr><td>error, just uncovered</td><td class="num">0.0203</td><td class="num">0.0200</td><td class="num">0.0210</td><td>pass</td></tr>
+  <tr><td>flicker</td><td class="num">0.0000</td><td class="num">0.0000</td><td class="num">0.0005</td><td>pass</td></tr>
+  </tbody></table></div>
+  <div class="fail"><h4>A failing report reads</h4>
+  <table class="mono">
+  <thead><tr><th>figure</th><th class="num">value</th><th class="num">baseline</th><th class="num">allowed</th><th></th></tr></thead>
+  <tbody>
+  <tr><td>error</td><td class="num">0.0062</td><td class="num">0.0060</td><td class="num">0.0065</td><td>pass</td></tr>
+  <tr><td>residual</td><td class="num">0.0081</td><td class="num">0.0019</td><td class="num">0.0024</td><td class="wrong">fail</td></tr>
+  <tr><td>error, just uncovered</td><td class="num">0.0390</td><td class="num">0.0200</td><td class="num">0.0210</td><td class="wrong">fail</td></tr>
+  <tr><td>flicker</td><td class="num">0.0001</td><td class="num">0.0000</td><td class="num">0.0005</td><td>pass</td></tr>
+  </tbody></table></div>
+</div>
+<p class="note">&ldquo;Allowed&rdquo; is the baseline plus the allowance of that figure: 5&nbsp;% of the baseline, but at least
+0.0005. The numbers in these two boxes are made up to show the layout. They are not measurements.</p>
+<h3>Why the ghost weight is shown but not judged</h3>
+<p>The fit of section 8.4 asks how much of each older frame shows through. Two things can spoil its answer.</p>
+<p>The first is softness. A soft picture also looks a little like the frames around it. On the clip that turns, at scale
+factor 3, plain bilinear upscaling reads 0.32, although it never looks at an older frame. Nearest-pixel upscaling reads 0.19
+and has the larger error. A rule on the ghost weight would call the better one worse.</p>
+<p>The second is slow motion. In a slow slide, twice the time means about twice the change, so the frame before last
+tells the fit almost nothing that the last one did not. Very different weights then explain the error almost equally
+well. In a trial the four weights came out as &minus;27.2, 36.4, &minus;25.3 and 7.8. The report warns of this case with
+<i>ghost separation</i>: the smallest share of one older frame&rsquo;s change that the other older frames cannot explain.
+For two lists of changes at an angle &theta; it is 1 &minus; cos<sup>2</sup>&theta;: 1 at a right angle, 0 when they
+point the same way. Near 0 the weights mean nothing.</p>
+<p>A real ghost is caught by the error of just uncovered pixels. In the clip with the disk, at scale factor 2, an upscaler
+that keeps old frames without checking them has an error of 0.193 there, against 0.109 for one that checks.</p>
+</section>
+
+<section>
+<h2 id="card">11. Runs on the graphics card</h2>
+<p class="specref">Rule: SPEC.md section 9</p>
+<p>The checker does not care what produced the frames. An upscaler under test is any command that reads a job file
+and writes frames. That keeps card runs, when the card is free, a matter of pointing the same tests at another
+command.</p>
+
+<figure>
+<div class="scrollx"><svg viewBox="0 0 640 130" role="img" aria-label="Dataset, job file, system under test, output frames, scorer, report">
+  <g class="axis">
+    <rect x="4" y="30" width="108" height="50" rx="4" class="panelfill"/>
+    <rect x="136" y="30" width="92" height="50" rx="4" class="panelfill"/>
+    <rect x="252" y="30" width="124" height="50" rx="4" class="panelfill"/>
+    <rect x="400" y="30" width="104" height="50" rx="4" class="panelfill"/>
+    <rect x="528" y="30" width="108" height="50" rx="4" class="panelfill"/>
+    <path d="M112 55 H132 M228 55 H248 M376 55 H396 M504 55 H524" class="nofill"/>
+    <path d="M126 51 L134 55 L126 59 Z M242 51 L250 55 L242 59 Z M390 51 L398 55 L390 59 Z M518 51 L526 55 L518 59 Z" class="f0"/>
+    <path d="M314 80 V100" class="nofill dash"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="58" y="51" class="lbl">dataset</text><text x="58" y="67">frames, truth</text>
+    <text x="182" y="51" class="lbl">job file</text><text x="182" y="67">paths, jitter</text>
+    <text x="314" y="51" class="lbl">system under test</text><text x="314" y="67">any command</text>
+    <text x="452" y="51" class="lbl">output</text><text x="452" y="67">frames, timings</text>
+    <text x="582" y="51" class="lbl">scorer</text><text x="582" y="67">report, heatmaps</text>
+    <text x="314" y="116">card runs: one at a time, under a lock, with the card's state recorded</text>
+  </g>
+</svg></div>
+<figcaption>The path of a run. The dataset and the scorer are the same for an upscaler on the processor and one on
+the graphics card. Only the box in the middle changes.</figcaption>
+</figure>
+
+<ul>
+  <li>Only one job may use the card at a time. A lock enforces that, so two timing runs
+      that use the same lock never overlap.</li>
+  <li>The card state is recorded with every result: power profile, clocks, temperatures, driver versions.</li>
+  <li>Timings compare two versions, A and B, in the order A, B, B, A and then B, A, A, B, so that a slow drift in the card&rsquo;s
+      temperature affects both alike. Every round is kept. A time counts as measured only when it comes with its
+      repeat count and its spread.</li>
+  <li>Quality figures come from the same scorer as CPU runs, so a card run and a CPU reference run can be compared
+      directly.</li>
+</ul>
+<p class="note">No number on this page was measured on the graphics card. So far only the file format between the
+tool and an upscaler is specified, to be tested without the card first.</p>
+</section>
+
+<section>
+<h2 id="limits">12. Limits and open points</h2>
+<ul>
+  <li>The scenes are flat layers of simple shapes. They give exact truth, but they are not game footage. Lighting
+      changes, transparency and motion blur are not modelled yet.</li>
+  <li>Motion is exact only for these scenes. Real captures need estimated motion, which adds its own error. That
+      estimator is planned and will be tested against these scenes first.</li>
+  <li>The reference frame averages a fixed number of samples per pixel, so thin edges carry a small rendering
+      error of their own, about one part in the sample count.</li>
+  <li><code>jpeg_like</code> follows the JPEG rules but is not a byte-for-byte copy of any JPEG library: it uses an
+      exact floating-point transform, replicates chroma on the way back, and does not round the result to 8 bits
+      unless asked.</li>
+  <li>PSNR and SSIM are computed on luma only. Scores that model human vision more closely are not included.</li>
+  <li>The figures on this page come from a second copy of the formulas written in the page&rsquo;s script. The
+      copy uses the browser&rsquo;s own logarithm and cosine, so its values can differ from the tool&rsquo;s in
+      the last digits. The tool is the reference.</li>
+</ul>
+</section>
+
+<p class="meta">gtbench. Rule text: <code>docs/SPEC.md</code>.</p>
+<p class="meta">Borrowed values: four plot colours are from Okabe and Ito&rsquo;s colour-blind-safe set (2008), and the
+heat pictures use eight points of matplotlib&rsquo;s inferno map (CC0). SPEC section 11 names the source of every
+formula and table.</p>
+
+</main>
+<script>
+"use strict";
+// Every figure on this page is drawn here from the formulas in the text.
+// This is a second, independent copy of the maths in docs/SPEC.md; the Rust tool is the reference.
+
+// ---------------------------------------------------------------- theme
+(function () {
+  const root = document.documentElement, btn = document.getElementById("theme");
+  const dark = () => root.dataset.theme ? root.dataset.theme === "dark"
+    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const label = () => { btn.textContent = dark() ? "Light" : "Dark"; };
+  btn.addEventListener("click", () => { root.dataset.theme = dark() ? "light" : "dark"; label(); });
+  label();
+})();
+
+// ---------------------------------------------------------------- random numbers (SPEC 2)
+function mulhilo(a, b) {
+  const al = a & 0xffff, ah = a >>> 16, bl = b & 0xffff, bh = b >>> 16;
+  const ll = al * bl, lh = al * bh, hl = ah * bl, hh = ah * bh;
+  const mid = (ll >>> 16) + (lh & 0xffff) + (hl & 0xffff);
+  const lo = (((mid & 0xffff) << 16) | (ll & 0xffff)) >>> 0;
+  const hi = (hh + (lh >>> 16) + (hl >>> 16) + (mid >>> 16)) >>> 0;
+  return [hi, lo];
+}
+function philox(c, k) {
+  let c0 = c[0] >>> 0, c1 = c[1] >>> 0, c2 = c[2] >>> 0, c3 = c[3] >>> 0, k0 = k[0] >>> 0, k1 = k[1] >>> 0;
+  for (let r = 0; r < 10; r++) {
+    if (r > 0) { k0 = (k0 + 0x9E3779B9) >>> 0; k1 = (k1 + 0xBB67AE85) >>> 0; }
+    const a = mulhilo(0xD2511F53, c0), b = mulhilo(0xCD9E8D57, c2);
+    const n0 = (b[0] ^ c1 ^ k0) >>> 0, n2 = (a[0] ^ c3 ^ k1) >>> 0;
+    c0 = n0; c1 = b[1]; c2 = n2; c3 = a[1];
+  }
+  return [c0, c1, c2, c3];
+}
+const TWO52 = 4503599627370496;
+function uniforms(key, x, y, frame, draw) {
+  const b = philox([x, y, frame, draw], key);
+  return [(b[0] * 1048576 + (b[1] >>> 12) + 0.5) / TWO52, (b[2] * 1048576 + (b[3] >>> 12) + 0.5) / TWO52];
+}
+function normal(key, x, y, frame) {
+  const u = uniforms(key, x, y, frame || 0, 0);
+  return Math.sqrt(-2 * Math.log(u[0])) * Math.cos(2 * Math.PI * u[1]);
+}
+// Inversion for every mean. The tool switches to a rejection method at a mean of 10; the law is the same.
+function poisson(key, lambda, x, y) {
+  if (lambda <= 0) return 0;
+  const u = uniforms(key, x, y, 0, 0)[0];
+  let k = 0, p = Math.exp(-lambda), cdf = p;
+  while (u > cdf) { k++; p *= lambda / k; const next = cdf + p; if (next === cdf) break; cdf = next; }
+  return k;
+}
+
+// ---------------------------------------------------------------- small helpers
+const $ = id => document.getElementById(id);
+const minus = text => text.replace("-", "\u2212");
+const fmt = (v, n) => minus(Number(v).toFixed(n));
+function gaussTaps(sigma) {
+  const R = Math.ceil(4 * sigma), g = [];
+  let s = 0;
+  for (let k = -R; k <= R; k++) { const v = Math.exp(-k * k / (2 * sigma * sigma)); g.push(v); s += v; }
+  return g.map(v => v / s);
+}
+const reflect = (j, n) => { while (j < 0 || j >= n) j = j < 0 ? -j - 1 : 2 * n - 1 - j; return j; };
+function Img(w, h, f) {
+  const d = new Float64Array(w * h);
+  if (f) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[y * w + x] = f(x, y);
+  return { w, h, d };
+}
+function convolve(im, taps) {
+  const R = (taps.length - 1) / 2, w = im.w, h = im.h;
+  const a = Img(w, h, (x, y) => { let s = 0; for (let k = -R; k <= R; k++) s += taps[k + R] * im.d[y * w + reflect(x - k, w)]; return s; });
+  return Img(w, h, (x, y) => { let s = 0; for (let k = -R; k <= R; k++) s += taps[k + R] * a.d[reflect(y - k, h) * w + x]; return s; });
+}
+function stats(values) {
+  let s = 0, s2 = 0;
+  for (const v of values) { s += v; s2 += v * v; }
+  const m = s / values.length;
+  return { mean: m, sd: Math.sqrt(Math.max(s2 / values.length - m * m, 0)) };
+}
+// Smooth random texture (the page's stand-in for SPEC 4.3 value_noise).
+function valueNoise(key, cell) {
+  const w = f => f * f * (3 - 2 * f), L = (i, j) => uniforms(key, i >>> 0, j >>> 0, 0, 0)[0];
+  return (x, y) => {
+    const qx = x / cell, qy = y / cell, i = Math.floor(qx), j = Math.floor(qy), fx = w(qx - i), fy = w(qy - j);
+    return (L(i, j) * (1 - fx) + L(i + 1, j) * fx) * (1 - fy) + (L(i, j + 1) * (1 - fx) + L(i + 1, j + 1) * fx) * fy;
+  };
+}
+
+// ---------------------------------------------------------------- drawing: canvases
+function gray(id, im) {
+  const c = $(id); c.width = im.w; c.height = im.h;
+  const ctx = c.getContext("2d"), px = ctx.createImageData(im.w, im.h);
+  for (let i = 0; i < im.d.length; i++) {
+    const v = Math.max(0, Math.min(255, Math.round(im.d[i] * 255)));
+    px.data[4 * i] = px.data[4 * i + 1] = px.data[4 * i + 2] = v; px.data[4 * i + 3] = 255;
+  }
+  ctx.putImageData(px, 0, 0);
+}
+const HEAT = [[0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99], [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 255, 164]];
+function heatColor(t) {
+  t = Math.max(0, Math.min(1, t)) * (HEAT.length - 1);
+  const i = Math.min(Math.floor(t), HEAT.length - 2), f = t - i;
+  return [0, 1, 2].map(c => Math.round(HEAT[i][c] * (1 - f) + HEAT[i + 1][c] * f));
+}
+function heat(c, im, vmax) {
+  if (typeof c === "string") c = $(c);
+  c.width = im.w; c.height = im.h;
+  const ctx = c.getContext("2d"), px = ctx.createImageData(im.w, im.h);
+  for (let i = 0; i < im.d.length; i++) {
+    const rgb = heatColor(Math.abs(im.d[i]) / vmax);
+    px.data[4 * i] = rgb[0]; px.data[4 * i + 1] = rgb[1]; px.data[4 * i + 2] = rgb[2]; px.data[4 * i + 3] = 255;
+  }
+  ctx.putImageData(px, 0, 0);
+}
+
+// ---------------------------------------------------------------- drawing: plots
+const NS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent, text) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function niceTicks(lo, hi, want) {
+  const raw = (hi - lo) / want, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+  const out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) out.push(Number(v.toPrecision(10)));
+  return out;
+}
+const tickText = v => minus(String(Number(v.toPrecision(6))));
+// A phone column is about 340 px wide; a 640-unit drawing would shrink its labels to 6 px there.
+const NARROW = window.matchMedia("(max-width: 34rem)").matches;
+function plot(id, o) {
+  const W = o.w || (NARROW ? 360 : 640), m = { l: 54, r: 14, t: 10, b: 42 };
+  // The legend is laid out first, because the rows it needs decide where the plot area starts.
+  const legend = [];
+  if (o.legend !== false) {
+    let lx = m.l + 4, row = 0;
+    for (const s of o.series) {
+      if (!s.name) continue;
+      const width = 34 + s.name.length * 6.3;
+      if (lx + width > W - m.r && lx > m.l + 4) { lx = m.l + 4; row++; }
+      legend.push({ s, x: lx, y: 16 * row });
+      lx += width;
+    }
+    if (legend.length) m.t = 26 + 16 * row;
+  }
+  const H = (o.h || 270) + m.t - (o.legend === false || !legend.length ? 10 : 26);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.label || "" });
+  const X = v => m.l + (v - o.x[0]) / (o.x[1] - o.x[0]) * (W - m.l - m.r);
+  const Y = v => H - m.b - (v - o.y[0]) / (o.y[1] - o.y[0]) * (H - m.t - m.b);
+  for (const v of o.yt || niceTicks(o.y[0], o.y[1], 5)) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "gridl" }, svg);
+    el("text", { x: m.l - 7, y: Y(v) + 4, "text-anchor": "end" }, svg, tickText(v));
+  }
+  for (const v of o.xt || niceTicks(o.x[0], o.x[1], 7)) {
+    el("line", { x1: X(v), x2: X(v), y1: H - m.b, y2: H - m.b + 4, class: "axis" }, svg);
+    el("text", { x: X(v), y: H - m.b + 17, "text-anchor": "middle" }, svg, o.xn ? o.xn(v) : tickText(v));
+  }
+  el("path", { d: `M${m.l} ${m.t} V${H - m.b} H${W - m.r}`, class: "axis" }, svg);
+  if (o.xl) el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "lbl" }, svg, o.xl);
+  if (o.yl) el("text", { x: 13, y: (m.t + H - m.b) / 2, "text-anchor": "middle", class: "lbl", transform: `rotate(-90 13 ${(m.t + H - m.b) / 2})` }, svg, o.yl);
+  for (const l of o.hl || []) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(l.y), y2: Y(l.y), class: "ln k0 thin dash" }, svg);
+    if (l.name) el("text", { x: W - m.r - 4, y: Y(l.y) - 5, "text-anchor": "end" }, svg, l.name);
+  }
+  for (const l of o.vl || []) {
+    el("line", { x1: X(l.x), x2: X(l.x), y1: m.t, y2: H - m.b, class: "ln k0 thin dash" }, svg);
+    if (l.name) el("text", { x: X(l.x) + 5, y: m.t + 11 }, svg, l.name);
+  }
+  for (const s of o.series) {
+    const k = s.k == null ? 1 : s.k;
+    if (s.t === "bars") {
+      const bw = s.bw * (W - m.l - m.r) / (o.x[1] - o.x[0]);
+      for (const p of s.d) {
+        const y0 = Y(Math.max(o.y[0], 0)), y1 = Y(p[1]);
+        el("rect", { x: X(p[0] + (s.off || 0)) - bw / 2, y: Math.min(y0, y1), width: bw, height: Math.abs(y1 - y0), class: "f" + k, opacity: s.op || 0.8 }, svg);
+      }
+    } else if (s.t === "dots") {
+      s.d.forEach((p, i) => {
+        el("circle", { cx: X(p[0]), cy: Y(p[1]), r: s.r || 3.2, class: "dot f" + k }, svg);
+        if (s.txt) el("text", { x: X(p[0]) + 6, y: Y(p[1]) - 6, class: "lbl" }, svg, s.txt[i]);
+      });
+    } else {
+      let d = "";
+      s.d.forEach((p, i) => {
+        if (s.t === "steps" && i > 0) d += `H${X(p[0]).toFixed(1)}`;
+        d += `${i === 0 ? "M" : s.t === "steps" ? "V" : "L"}${s.t === "steps" && i > 0 ? "" : X(p[0]).toFixed(1) + " "}${Y(p[1]).toFixed(1)}`;
+      });
+      el("path", { d, class: `ln k${k}${s.dash ? " dash" : ""}` }, svg);
+    }
+  }
+  for (const { s, x, y } of legend) {
+    const k = s.k == null ? 1 : s.k;
+    if (s.t === "line" || s.t === "steps") el("line", { x1: x, x2: x + 16, y1: y + 12, y2: y + 12, class: `ln k${k}${s.dash ? " dash" : ""}` }, svg);
+    else el("rect", { x: x + 3, y: y + 7, width: 10, height: 10, class: "f" + k, rx: s.t === "dots" ? 5 : 0 }, svg);
+    el("text", { x: x + 21, y: y + 16, class: "lbl" }, svg, s.name);
+  }
+  $(id).appendChild(svg);
+}
+// Shows a picture at a whole-number enlargement, the largest that fits its column: any other
+// factor repeats some pixel columns and not others, which draws false patterns into fine detail.
+function fitWhole(canvas) {
+  const room = canvas.parentElement.clientWidth || canvas.width;
+  canvas.style.width = Math.max(1, Math.floor(room / canvas.width)) * canvas.width + "px";
+}
+const curve = (f, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; });
+
+// ================================================================ 1. ground rules
+{
+  const got = philox([0, 0, 0, 0], [0, 0]).map(v => v.toString(16).padStart(8, "0")).join(" ");
+  $("kat").textContent = got;
+  const ok = got === "6627e8d5 e169c58d bc57ac4c 9b00dbd8";
+  $("kat-ok").textContent = ok ? "which matches" : "which does NOT match: the figures below cannot be trusted";
+  $("kat-ok").className = ok ? "good" : "wrong";
+
+  const enc = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+  const slope = c => c <= 0.0031308 ? 12.92 : 1.055 / 2.4 * Math.pow(c, 1 / 2.4 - 1);
+  plot("fig-transfer-a", { w: 320, h: 250, x: [0, 1], y: [0, 1], xl: "light value c", yl: "stored value s", legend: false,
+    label: "sRGB encoding curve", series: [{ t: "line", d: curve(enc, 0, 1, 200), k: 1 }, { t: "line", d: [[0, 0], [1, 1]], k: 0, dash: true }] });
+  plot("fig-transfer-b", { w: 320, h: 250, x: [0, 1], y: [0, 8], xl: "light value c", yl: "slope", legend: false,
+    label: "Slope of the sRGB encoding", series: [{ t: "line", d: curve(slope, 0.007, 1, 300), k: 2 },
+      { t: "dots", d: [0.02, 0.2, 0.8].map(c => [c, slope(c)]), k: 2, txt: ["4.31", "1.12", "0.50"] }] });
+}
+
+// ================================================================ 2. noise
+{
+  const N = 96, key = [0x1234, 0x9abc];
+  // 2.1 Gaussian
+  const clean = Img(N, N, () => 0.5), sigma = 0.05;
+  const noisy = Img(N, N, (x, y) => 0.5 + sigma * normal(key, x, y));
+  gray("g-clean", clean); gray("g-noisy", noisy);
+  const res = Array.from(noisy.d, v => v - 0.5), st = stats(res);
+  const bw = 0.02, bins = new Array(20).fill(0);
+  for (const r of res) { const b = Math.floor((r + 0.2) / bw); if (b >= 0 && b < 20) bins[b]++; }
+  const pdf = (x, s) => Math.exp(-x * x / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI));
+  plot("fig-gauss-hist", { x: [-0.2, 0.2], y: [0, 9], xl: "error y − x", yl: "density", label: "Histogram of the noise against the bell curve",
+    series: [{ t: "bars", d: bins.map((c, i) => [-0.2 + (i + 0.5) * bw, c / (res.length * bw)]), bw: bw * 0.9, k: 1, name: "measured" },
+      { t: "line", d: curve(x => pdf(x, sigma), -0.2, 0.2, 200), k: 2, name: "bell curve, σ = 0.05" }] });
+  const se = sigma / Math.sqrt(2 * res.length);
+  $("g-stats").textContent = `σ = ${fmt(st.sd, 4)}, mean ${fmt(st.mean, 4)} (expected σ between ${fmt(sigma - 3 * se, 4)} and ${fmt(sigma + 3 * se, 4)} for ${res.length} samples)`;
+
+  // 2.2 Poisson
+  const P = 48, peak = 50, read = 0.03, level = i => 0.1 + 0.8 * i / 7;
+  const patchOf = (x, y) => Math.floor(y / P) * 4 + Math.floor(x / P);
+  gray("p-clean", Img(4 * P, 2 * P, (x, y) => level(patchOf(x, y))));
+  const shot = Img(4 * P, 2 * P, (x, y) => poisson([7, 1], peak * level(patchOf(x, y)), x, y) / peak);
+  const both = Img(4 * P, 2 * P, (x, y) => shot.d[y * 4 * P + x] + read * normal([7, 2], x, y));
+  gray("p-noisy", shot);
+  const measured = im => Array.from({ length: 8 }, (_, i) => {
+    const v = []; for (let y = 0; y < 2 * P; y++) for (let x = 0; x < 4 * P; x++) if (patchOf(x, y) === i) v.push(im.d[y * 4 * P + x]);
+    return [level(i), Math.pow(stats(v).sd, 2)];
+  });
+  plot("fig-poisson-var", { x: [0, 1], y: [0, 0.024], xl: "clean value x", yl: "variance of y", label: "Variance against brightness",
+    series: [{ t: "line", d: [[0, 0], [1, 1 / peak]], k: 1, name: "x / 50" }, { t: "dots", d: measured(shot), k: 1, name: "measured, shot noise only" },
+      { t: "line", d: [[0, read * read], [1, 1 / peak + read * read]], k: 2, name: "x / 50 + 0.0009" }, { t: "dots", d: measured(both), k: 2, name: "measured, with read noise" }] });
+  const pmf = [], lam = 3; let p = Math.exp(-lam);
+  for (let k = 0; k <= 10; k++) { pmf.push([k, p]); p *= lam / (k + 1); }
+  plot("fig-pmf", { h: 230, x: [-2.5, 10.5], y: [0, 0.26], xl: "count k", yl: "probability", xt: [-2, 0, 2, 4, 6, 8, 10], label: "Poisson with mean 3 against a bell curve",
+    series: [{ t: "bars", d: pmf, bw: 0.8, k: 1, name: "Poisson, λ = 3" },
+      { t: "line", d: curve(x => pdf(x - lam, Math.sqrt(lam)), -2.5, 10.5, 200), k: 2, name: "bell curve, mean 3, variance 3" }] });
+
+  // 2.3 impulse
+  const base = (x, y) => 0.3 + 0.4 * (x + y) / (2 * N), pImp = 0.02;
+  let count = 0;
+  const mask = Img(N, N, (x, y) => uniforms([3, 3], x, y, 0, 0)[0] < pImp ? 1 : 0);
+  gray("i-noisy", Img(N, N, (x, y) => { if (!mask.d[y * N + x]) return base(x, y); count++; return uniforms([3, 3], x, y, 0, 0)[1] < 0.5 ? 1 : 0; }));
+  gray("i-mask", mask);
+  const sdImp = Math.sqrt(N * N * pImp * (1 - pImp));
+  $("i-stats").textContent = `${count} of ${N * N} pixels (expected ${fmt(N * N * pImp, 1)}, three standard deviations either side: ${fmt(N * N * pImp - 3 * sdImp, 0)} to ${fmt(N * N * pImp + 3 * sdImp, 0)})`;
+
+  // 2.4 correlated
+  const g = gaussTaps(1), R = (g.length - 1) / 2, G2 = g.reduce((s, v) => s + v * v, 0), sig = 0.08, M = N + 2 * R;
+  const white = Img(M, M, (x, y) => normal([5, 5], x, y));
+  const rowsF = Img(M, M, (x, y) => { let s = 0; for (let k = -R; k <= R; k++) s += g[k + R] * white.d[y * M + Math.min(Math.max(x - k, 0), M - 1)]; return s; });
+  const field = Img(N, N, (x, y) => { let s = 0; for (let k = -R; k <= R; k++) s += g[k + R] * rowsF.d[(y + R - k) * M + x + R]; return s / G2; });
+  gray("c-white", Img(N, N, (x, y) => 0.5 + sig * white.d[(y + R) * M + x + R]));
+  gray("c-corr", Img(N, N, (x, y) => 0.5 + sig * field.d[y * N + x]));
+  const rhoTheory = d => { let s = 0; for (let k = 0; k + d < g.length; k++) s += g[k] * g[k + d]; return s / G2; };
+  const rhoMeasured = d => { let s = 0, s0 = 0, n = 0; for (let y = 0; y < N; y++) for (let x = 0; x + d < N; x++) { s += field.d[y * N + x] * field.d[y * N + x + d]; s0 += field.d[y * N + x] * field.d[y * N + x]; n++; } return s / s0; };
+  plot("fig-autocorr", { h: 230, x: [-0.6, 4.6], y: [0, 1.1], xl: "distance d in pixels", yl: "autocorrelation ρ(d)", xt: [0, 1, 2, 3, 4], label: "Autocorrelation of the correlated noise",
+    series: [{ t: "bars", d: [0, 1, 2, 3, 4].map(d => [d, rhoTheory(d)]), bw: 0.6, k: 1, name: "formula" },
+      { t: "dots", d: [0, 1, 2, 3, 4].map(d => [d, rhoMeasured(d)]), k: 2, name: "measured" }] });
+
+  // 2.5 ramp
+  const sl = 0.01, sr = 0.12, sigAt = x => sl + (sr - sl) * (x + 0.5) / N;
+  const ramp = Img(N, N, (x, y) => 0.5 + sigAt(x) * normal([9, 9], x, y));
+  gray("r-noisy", ramp);
+  const blocks = Array.from({ length: N / 8 }, (_, b) => { const v = []; for (let y = 0; y < N; y++) for (let x = 8 * b; x < 8 * b + 8; x++) v.push(ramp.d[y * N + x] - 0.5); return [8 * b + 4, stats(v).sd]; });
+  plot("fig-ramp", { w: 320, h: 250, x: [0, N], y: [0, 0.14], xl: "column x", yl: "σ", label: "Stored sigma map against measured",
+    series: [{ t: "line", d: [[0, sl], [N, sr]], k: 1, name: "stored σ(x)" }, { t: "dots", d: blocks, k: 2, name: "measured" }] });
+}
+
+// ================================================================ 3. resize
+const sinc = t => t === 0 ? 1 : Math.sin(Math.PI * t) / (Math.PI * t);
+const KERNELS = {
+  box: { r: 0.5, f: t => t >= -0.5 && t < 0.5 ? 1 : 0 },
+  triangle: { r: 1, f: t => Math.max(0, 1 - Math.abs(t)) },
+  cubic: { r: 2, f: t => { const a = -0.5, x = Math.abs(t); return x <= 1 ? (a + 2) * x * x * x - (a + 3) * x * x + 1 : x < 2 ? a * x * x * x - 5 * a * x * x + 8 * a * x - 4 * a : 0; } },
+  mitchell: { r: 2, f: t => { const B = 1 / 3, C = 1 / 3, x = Math.abs(t); return x < 1 ? ((12 - 9 * B - 6 * C) * x * x * x + (-18 + 12 * B + 6 * C) * x * x + (6 - 2 * B)) / 6 : x < 2 ? ((-B - 6 * C) * x * x * x + (6 * B + 30 * C) * x * x + (-12 * B - 48 * C) * x + (8 * B + 24 * C)) / 6 : 0; } },
+  lanczos3: { r: 3, f: t => Math.abs(t) < 3 ? sinc(t) * sinc(t / 3) : 0 },
+};
+// SPEC 3.7: taps and normalized weights for one output sample; offsets are j + 0.5 - c.
+function taps(kernel, c, stretch) {
+  const out = [], lo = Math.ceil(c - kernel.r * stretch - 0.5), hi = Math.floor(c + kernel.r * stretch - 0.5);
+  let sum = 0;
+  for (let j = lo; j <= hi; j++) { const t = j + 0.5 - c; if (t < -kernel.r * stretch || t >= kernel.r * stretch) continue; const w = kernel.f(t / stretch); out.push([j, w]); sum += w; }
+  return out.map(p => [p[0], p[1] / sum]);
+}
+function resize(im, kernel, ow, oh, antialias, phase) {
+  const axis = (n, m) => Array.from({ length: m }, (_, i) => taps(kernel, (i + 0.5) * n / m + phase, antialias ? Math.max(n / m, 1) : 1).map(p => [reflect(p[0], n), p[1]]));
+  const wx = axis(im.w, ow), wy = axis(im.h, oh);
+  const rows = Img(ow, im.h, (x, y) => wx[x].reduce((s, p) => s + p[1] * im.d[y * im.w + p[0]], 0));
+  return Img(ow, oh, (x, y) => wy[y].reduce((s, p) => s + p[1] * rows.d[p[0] * ow + x], 0));
+}
+{
+  const boxLine = [[-3, 0], [-0.5, 0], [-0.5, 1], [0.5, 1], [0.5, 0], [3, 0]];
+  plot("fig-kernels", { x: [-3, 3], y: [-0.25, 1.1], xl: "distance t", yl: "weight k(t)", yt: [-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1], label: "Resampling kernels",
+    series: [{ t: "line", d: boxLine, k: 0, name: "box" }, { t: "line", d: curve(KERNELS.triangle.f, -3, 3, 240), k: 5, name: "triangle" },
+      { t: "line", d: curve(KERNELS.cubic.f, -3, 3, 240), k: 1, name: "cubic, a = −0.5" }, { t: "line", d: curve(KERNELS.mitchell.f, -3, 3, 240), k: 3, name: "mitchell" },
+      { t: "line", d: curve(KERNELS.lanczos3.f, -3, 3, 240), k: 2, name: "lanczos, 3 lobes" }] });
+  const response = name => { const w = taps(KERNELS[name], 1, 2); return curve(f => Math.abs(w.reduce((s, p) => s + p[1] * Math.cos(2 * Math.PI * f * (p[0] + 0.5 - 1)), 0)), 0, 0.5, 200); };
+  plot("fig-freq", { x: [0, 0.5], y: [0, 1.15], xl: "stripe frequency, cycles per input pixel", yl: "share that passes", yt: [0, 0.2, 0.4, 0.6, 0.8, 1], label: "Frequency response when halving",
+    vl: [{ x: 0.25, name: "new limit" }],
+    series: [{ t: "line", d: [[0, 1], [0.5, 1]], k: 0, name: "point sampling" }, { t: "line", d: response("box"), k: 5, name: "box" },
+      { t: "line", d: response("triangle"), k: 3, name: "triangle" }, { t: "line", d: response("cubic"), k: 1, name: "cubic" }, { t: "line", d: response("lanczos3"), k: 2, name: "lanczos" }] });
+  // Local frequency is 0.35 r / (Z / 2) cycles per pixel: 0.35 at the edge and 0.495 in the corner, so the
+  // full-size picture itself holds no false rings.
+  const Z = 168, ZS = Z / 3, kz = 0.35 * Math.PI / (Z / 2);
+  const zone = Img(Z, Z, (x, y) => { const u = x + 0.5 - Z / 2, v = y + 0.5 - Z / 2; return 0.5 + 0.5 * Math.cos(kz * (u * u + v * v)); });
+  const aa0 = resize(zone, KERNELS.lanczos3, ZS, ZS, true, 0), aa1 = resize(zone, KERNELS.lanczos3, ZS, ZS, true, 1);
+  const pt0 = resize(zone, KERNELS.box, ZS, ZS, false, 0), pt1 = resize(zone, KERNELS.box, ZS, ZS, false, 1);
+  const change = (a, b) => Img(ZS, ZS, (x, y) => a.d[y * ZS + x] - b.d[y * ZS + x]);
+  gray("z-ref", zone); gray("z-aa", aa0); gray("z-pt", pt0);
+  heat("z-diff-aa", change(aa0, aa1), 1); heat("z-diff", change(pt0, pt1), 1);
+  for (const id of ["z-ref", "z-aa", "z-pt", "z-diff-aa", "z-diff"]) fitWhole($(id));
+}
+
+// ================================================================ 4. JPEG-like (one channel)
+const LUMA_T = [16, 11, 10, 16, 24, 40, 51, 61, 12, 12, 14, 19, 26, 58, 60, 55, 14, 13, 16, 24, 40, 57, 69, 56, 14, 17, 22, 29, 51, 87, 80, 62,
+  18, 22, 37, 56, 68, 109, 103, 77, 24, 35, 55, 64, 81, 104, 113, 92, 49, 64, 78, 87, 103, 121, 120, 101, 72, 92, 95, 98, 112, 100, 103, 99];
+const DCT = Array.from({ length: 8 }, (_, u) => Array.from({ length: 8 }, (_, x) => (u === 0 ? Math.SQRT1_2 : 1) / 2 * Math.cos((2 * x + 1) * u * Math.PI / 16)));
+function jpegLike(im, quality, gx) {
+  const S = quality < 50 ? Math.floor(5000 / quality) : 200 - 2 * quality;
+  const Q = LUMA_T.map(t => Math.min(255, Math.max(1, Math.floor((t * S + 50) / 100))));
+  const padL = (8 - gx) % 8, cw = Math.ceil((im.w + padL) / 8) * 8, ch = Math.ceil(im.h / 8) * 8;
+  const clampI = (v, n) => Math.min(Math.max(v, 0), n - 1);
+  const can = Img(cw, ch, (x, y) => 255 * Math.min(1, Math.max(0, im.d[clampI(y, im.h) * im.w + clampI(x - padL, im.w)])) - 128);
+  const out = Img(cw, ch);
+  const blk = new Float64Array(64), tmp = new Float64Array(64);
+  for (let by = 0; by < ch; by += 8) for (let bx = 0; bx < cw; bx += 8) {
+    for (let v = 0; v < 8; v++) for (let x = 0; x < 8; x++) { let s = 0; for (let y = 0; y < 8; y++) s += DCT[v][y] * can.d[(by + y) * cw + bx + x]; tmp[v * 8 + x] = s; }
+    for (let v = 0; v < 8; v++) for (let u = 0; u < 8; u++) { let s = 0; for (let x = 0; x < 8; x++) s += DCT[u][x] * tmp[v * 8 + x]; const q = Q[v * 8 + u], r = s / q; blk[v * 8 + u] = q * (r < 0 ? -Math.floor(-r + 0.5) : Math.floor(r + 0.5)); }
+    for (let v = 0; v < 8; v++) for (let x = 0; x < 8; x++) { let s = 0; for (let u = 0; u < 8; u++) s += DCT[u][x] * blk[v * 8 + u]; tmp[v * 8 + x] = s; }
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { let s = 0; for (let v = 0; v < 8; v++) s += DCT[v][y] * tmp[v * 8 + x]; out.d[(by + y) * cw + bx + x] = s; }
+  }
+  return Img(im.w, im.h, (x, y) => Math.min(255, Math.max(0, out.d[y * cw + x + padL] + 128)) / 255);
+}
+{
+  const B = Img(78, 78, (x, y) => { const u = Math.floor(x / 10), v = Math.floor(y / 10), i = x % 10, j = y % 10; return i >= 8 || j >= 8 ? 0.1 : 0.5 + 1.6 * DCT[u][i] * DCT[v][j]; });
+  gray("dct-basis", B);
+  const N = 96;
+  const src = Img(N, N, (x, y) => {
+    let v = 0.25 + 0.5 * (x + y) / (2 * N);
+    if (Math.hypot(x - 40, y - 54) < 20) v += 0.15;
+    if (x > 56 && y < 36) v += 0.05 * Math.sin(2 * Math.PI * x / 5) * Math.sin(2 * Math.PI * y / 5);
+    return v;
+  });
+  gray("j-src", src); gray("j-90", jpegLike(src, 90, 0)); gray("j-50", jpegLike(src, 50, 0));
+  const q10 = jpegLike(src, 10, 0), q10s = jpegLike(src, 10, 3);
+  gray("j-10", q10);
+  const jumps = im => { const s = new Array(8).fill(0), n = new Array(8).fill(0); for (let y = 0; y < N; y++) for (let x = 0; x + 1 < N; x++) { const m = (x + 1) % 8; s[m] += 255 * Math.abs(im.d[y * N + x + 1] - im.d[y * N + x]); n[m]++; } return s.map((v, i) => [i, v / n[i]]); };
+  plot("fig-blockiness", { h: 230, x: [-0.6, 7.6], y: [0, 7], xl: "position of the right-hand pixel in the 8-pixel grid", yl: "mean jump, codes", xt: [0, 1, 2, 3, 4, 5, 6, 7], yt: [0, 1, 2, 3, 4, 5, 6, 7], label: "Mean jump by position in the block grid",
+    series: [{ t: "bars", d: jumps(q10), bw: 0.36, off: -0.19, k: 1, name: "grid at column 0" }, { t: "bars", d: jumps(q10s), bw: 0.36, off: 0.19, k: 2, name: "grid at column 3" }] });
+}
+
+// ================================================================ 5. ringing
+function Si(u) {
+  const n = Math.max(20, 2 * Math.ceil(Math.abs(u) * 8)), h = u / n;
+  const f = v => v === 0 ? 1 : Math.sin(v) / v;
+  let s = f(0) + f(u);
+  for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(i * h);
+  return s * h / 3;
+}
+function sincTaps(fc, K) {
+  const h = []; let s = 0;
+  for (let k = -K; k <= K; k++) { const v = 2 * fc * sinc(2 * fc * k); h.push(v); s += v; }
+  return h.map(v => v / s);
+}
+{
+  const fc = 0.125, K = 24, h = sincTaps(fc, K), g = gaussTaps(1), R = (g.length - 1) / 2;
+  const running = (t, lo, hi) => { const out = []; let acc = 0; const half = (t.length - 1) / 2; for (let n = -half; n <= half; n++) { acc += t[n + half]; if (n >= lo && n <= hi) out.push([n + 0.5, acc]); } return out; };
+  const e = g.map((v, i) => (i === R ? 2 : 0) - v);
+  const unsharpPts = [[-9.5, 0], ...running(e, -R, R), [13.5, 1]];
+  plot("fig-ring", { h: 300, x: [-10, 14], y: [-0.4, 1.4], xl: "position across the edge, pixels", yl: "value", yt: [-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4], label: "Edge response of three filters",
+    hl: [{ y: 1.0895, name: "1.0895" }],
+    series: [{ t: "line", d: curve(t => 0.5 + Si(2 * Math.PI * fc * t) / Math.PI, -10, 14, 300), k: 1, name: "ideal cutoff, formula" },
+      { t: "dots", d: running(h, -10, 13), k: 1, r: 2.6, name: "24 taps per side" },
+      { t: "line", d: unsharpPts, k: 2, name: "unsharp, amount 1" }, { t: "dots", d: running(e, -R, R), k: 2, r: 2.6 }] });
+  const W = 96, H = 64;
+  const edges = Img(W, H, (x, y) => (x >= 24 && x < 60 && y >= 14 && y < 50) || (x >= 74 && x < 77) ? 0.75 : 0.25);
+  const blur = convolve(edges, g);
+  gray("e-clean", edges); gray("e-sinc", convolve(edges, h));
+  gray("e-unsharp", Img(W, H, (x, y) => edges.d[y * W + x] + (edges.d[y * W + x] - blur.d[y * W + x])));
+}
+
+// ================================================================ 6. banding
+{
+  const q = (v, bits) => { const L = Math.pow(2, bits) - 1; return Math.floor(Math.min(1, Math.max(0, v)) * L + 0.5) / L; };
+  const W = 256, ramp = x => (x + 0.5) / W;
+  gray("b-strips", Img(W, 54, (x, y) => y % 18 === 17 ? 0.5 : q(ramp(x), [8, 5, 3][Math.floor(y / 18)])));
+  const xs = Array.from({ length: W }, (_, x) => x);
+  plot("fig-band", { x: [0, W], y: [-0.15, 1.05], xl: "column", yl: "value", xt: [0, 32, 64, 96, 128, 160, 192, 224, 256], yt: [0, 0.2, 0.4, 0.6, 0.8, 1], label: "A ramp, its 3-bit version and the error",
+    series: [{ t: "line", d: [[0, 0], [W, 1]], k: 0, name: "ramp" }, { t: "steps", d: xs.map(x => [x, q(ramp(x), 3)]).concat([[W, 1]]), k: 1, name: "3 bits" },
+      { t: "line", d: xs.map(x => [x + 0.5, q(ramp(x), 3) - ramp(x)]), k: 2, name: "error" }] });
+  // Same left and right margins as the plot below, so a stair in a strip sits above its step in the plot.
+  const drawn = NARROW ? 360 : 640, strips = $("b-strips");
+  strips.style.marginLeft = 54 / drawn * 100 + "%"; strips.style.width = (drawn - 68) / drawn * 100 + "%";
+}
+
+// ================================================================ 7. jitter
+{
+  const halton = (i, b) => { let f = 1 / b, r = 0; while (i > 0) { r += f * (i % b); i = Math.floor(i / b); f /= b; } return r; };
+  const pts = Array.from({ length: 8 }, (_, t) => [halton(t + 1, 2) - 0.5, halton(t + 1, 3) - 0.5]);
+  // y runs downwards here, as in every picture, so a positive offset is drawn below the centre.
+  plot("fig-jitter", { w: 300, h: 284, x: [-0.5, 0.5], y: [0.5, -0.5], xl: "offset x, pixels", yl: "offset y, pixels (down)", legend: false, label: "Halton jitter offsets for eight frames",
+    xt: [-0.5, -0.25, 0, 0.25, 0.5], yt: [-0.5, -0.25, 0, 0.25, 0.5],
+    series: [{ t: "line", d: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5]], k: 0 }, { t: "line", d: [[-0.04, 0], [0.04, 0]], k: 0 }, { t: "line", d: [[0, -0.04], [0, 0.04]], k: 0 },
+      { t: "dots", d: pts, k: 1, r: 4, txt: pts.map((_, t) => String(t)) }] });
+}
+
+// ================================================================ 8. temporal: a small scene with known motion
+{
+  const W = 96, H = 64, T = 12, V = 2, RAD = 13, CY = 32;
+  const bgTex = valueNoise([21, 1], 9), diskTex = valueNoise([21, 2], 5);
+  const cx = t => 20 + V * t;
+  const inDisk = (x, y, t) => Math.hypot(x + 0.5 - cx(t), y + 0.5 - CY) < RAD;
+  const refAt = (x, y, t) => inDisk(x, y, t) ? 0.15 + 0.7 * diskTex(x + 0.5 - cx(t) + 40, y + 0.5) : 0.3 + 0.4 * bgTex(x + 0.5, y + 0.5);
+  const R = Array.from({ length: T }, (_, t) => Img(W, H, (x, y) => refAt(x, y, t)));
+  // Ground truth per SPEC 4.5. The motion is whole pixels, so the warp needs no blending here.
+  const flowX = (x, y, t) => inDisk(x, y, t) ? -V : 0;
+  const status = (x, y, t) => t === 0 ? 3 : inDisk(x, y, t) ? (x - V < 0 ? 2 : 0) : inDisk(x, y, t - 1) ? 1 : 0;
+  const age = (x, y, t) => { if (inDisk(x, y, t)) return t; let a = 0; while (a < t && !inDisk(x, y, t - 1 - a)) a++; return a; };
+  const warp = (im, t) => (x, y) => im.d[y * W + x + flowX(x, y, t)];
+
+  const blurTaps = gaussTaps(1.2), nz = (key, s) => (x, y, t) => s * normal(key, x, y, t);
+  const shimmerN = nz([31, 1], 0.03), freshN = nz([31, 2], 0.05), floorN = nz([31, 3], 0.004);
+  const ALPHA = 0.6, DECAY = 0.6;
+  const outputs = {
+    ideal: R,
+    blur: R.map(r => convolve(r, blurTaps)),
+    shimmer: R.map((r, t) => Img(W, H, (x, y) => r.d[y * W + x] + shimmerN(x, y, t))),
+    ghost: [], fresh: R.map((r, t) => Img(W, H, (x, y) => r.d[y * W + x] + Math.pow(DECAY, age(x, y, t)) * freshN(x, y, t) + floorN(x, y, t))),
+  };
+  R.forEach((r, t) => outputs.ghost.push(t === 0 ? r : Img(W, H, (x, y) => (1 - ALPHA) * r.d[y * W + x] + ALPHA * outputs.ghost[t - 1].d[y * W + x])));
+
+  const errOf = (O, t) => Img(W, H, (x, y) => O[t].d[y * W + x] - R[t].d[y * W + x]);
+  function measure(O) {
+    let sd = 0, sw = 0, sdw = 0, sr = 0, n = 0;
+    for (let t = 1; t < T; t++) {
+      const d = errOf(O, t), w = warp(errOf(O, t - 1), t);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (status(x, y, t) !== 0) continue;
+        const a = d.d[y * W + x], b = w(x, y);
+        sd += a * a; sw += b * b; sdw += a * b; sr += (a - b) * (a - b); n++;
+      }
+    }
+    return { error: Math.sqrt(sd / n), residual: Math.sqrt(sr / n), rho: sd > 0 && sw > 0 ? sdw / Math.sqrt(sd * sw) : null };
+  }
+  const rowsSpec = [["ideal", "Reference itself", "pass", "good"], ["blur", "Steady blur", "soft, but stable", "good"],
+    ["shimmer", "New noise each frame, σ = 0.03", "fail: boiling", "wrong"], ["ghost", "History kept without motion, α = 0.6", "fail: trails", "wrong"],
+    ["fresh", "Noisy fresh pixels", "fail after disocclusion", "wrong"]];
+  const body = $("sim-table").tBodies[0], tShow = T - 1;
+  for (const [id, name, verdict, cls] of rowsSpec) {
+    const O = outputs[id], m = measure(O), tr = body.insertRow();
+    const read = tr.insertCell(); read.className = "live";
+    const lines = [name, `error ${fmt(m.error, 4)}`, `residual ${fmt(m.residual, 4)}`, `persistence ${m.rho == null ? "none" : fmt(m.rho, 2)}`, verdict];
+    lines.forEach((text, i) => {
+      const div = document.createElement("div"); div.textContent = text;
+      if (i === 0) div.style.fontWeight = "600";
+      if (i === 4) div.className = cls;
+      read.appendChild(div);
+    });
+    const d = errOf(O, tShow), w = warp(errOf(O, tShow - 1), tShow);
+    const res = Img(W, H, (x, y) => status(x, y, tShow) === 0 ? d.d[y * W + x] - w(x, y) : 0);
+    [["Frame", c => gray(c.id, O[tShow])], ["Error", c => heat(c, d, 0.12)], ["Residual", c => heat(c, res, 0.12)]].forEach(([label, draw], i) => {
+      const c = document.createElement("canvas"); c.id = `sim-${id}-${i}`;
+      const cell = tr.insertCell(); cell.dataset.label = label; cell.appendChild(c); draw(c);
+    });
+  }
+
+  // 8.3 rhythm strengths on a still scene, three faults of error size 0.03, n = 8
+  {
+    const n = 8, a = 0.03, px = W * H, kinds = {
+      "steady": (x, y, k) => a * normal([41, 1], x, y, 0), "alternating": (x, y, k) => a * (k % 2 ? -1 : 1), "new each frame": (x, y, k) => a * normal([41, 2], x, y, k) };
+    const series = Object.keys(kinds).map((name, si) => {
+      const P = new Array(n / 2 + 1).fill(0);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const D = Array.from({ length: n }, (_, k) => kinds[name](x, y, k));
+        for (let j = 0; j <= n / 2; j++) { let re = 0, im = 0; for (let k = 0; k < n; k++) { re += D[k] * Math.cos(2 * Math.PI * j * k / n); im -= D[k] * Math.sin(2 * Math.PI * j * k / n); } P[j] += (re * re + im * im) / (n * n) / px; }
+      }
+      return { t: "bars", d: P.map((v, j) => [j, v * 1e4]), bw: 0.25, off: (si - 1) * 0.27, k: [1, 2, 3][si], name };
+    });
+    plot("fig-spectrum", { h: 240, x: [-0.6, 4.6], y: [0, 10], xl: "rhythm j: cycles in 8 frames", yl: "strength × 10 000", xt: [0, 1, 2, 3, 4], label: "Temporal power of three faults", series });
+  }
+
+  // 8.4 ghost weights by least squares, six old frames
+  {
+    const K = 6, tau = 0.02;
+    function fit(O) {
+      const A = Array.from({ length: K }, () => new Array(K + 1).fill(0));
+      for (let t = K + 1; t < T; t++) {
+        const d = errOf(O, t);
+        for (let i = 0; i < W * H; i++) {
+          const x = Array.from({ length: K }, (_, k) => R[t - 1 - k].d[i] - R[t].d[i]);
+          if (Math.abs(x[0]) <= tau) continue;
+          for (let r = 0; r < K; r++) { for (let c = 0; c < K; c++) A[r][c] += x[r] * x[c]; A[r][K] += x[r] * d.d[i]; }
+        }
+      }
+      for (let c = 0; c < K; c++) {                      // Gauss-Jordan with partial pivoting
+        let p = c; for (let r = c + 1; r < K; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+        [A[c], A[p]] = [A[p], A[c]];
+        for (let r = 0; r < K; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let j = c; j <= K; j++) A[r][j] -= f * A[c][j]; }
+      }
+      return A.map((row, k) => [k + 1, row[K] / row[k]]);
+    }
+    plot("fig-ghost", { h: 260, x: [0.4, 6.6], y: [-0.09, 0.28], xl: "age of the old frame, k", yl: "ghost weight h", xt: [1, 2, 3, 4, 5, 6], yt: [-0.05, 0, 0.05, 0.1, 0.15, 0.2, 0.25], label: "Ghost weights: formula against fit",
+      series: [{ t: "bars", d: Array.from({ length: K }, (_, k) => [k + 1, (1 - ALPHA) * Math.pow(ALPHA, k + 1)]), bw: 0.55, k: 1, name: "formula, α = 0.6" },
+        { t: "dots", d: fit(outputs.ghost), k: 2, name: "ghost output" }, { t: "dots", d: fit(outputs.shimmer), k: 0, name: "shimmer output" },
+        { t: "dots", d: fit(outputs.blur), k: 3, name: "blur output" }] });
+  }
+
+  // 8.5 error against age
+  {
+    const A = 10, s2 = new Array(A + 1).fill(0), cnt = new Array(A + 1).fill(0);
+    for (let t = 1; t < T; t++) { const d = errOf(outputs.fresh, t); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = age(x, y, t); if (a <= A && a < t) { s2[a] += d.d[y * W + x] ** 2; cnt[a]++; } } }
+    const theory = a => Math.sqrt(Math.pow(0.05 * Math.pow(DECAY, a), 2) + 0.004 * 0.004);
+    const measuredByAge = s2.map((v, a) => [a, cnt[a] ? Math.sqrt(v / cnt[a]) : null]).filter(p => p[1] != null);
+    plot("fig-recover", { h: 250, x: [-0.4, 10.4], y: [0, 0.055], xl: "age a: frames since the pixel appeared", yl: "error E(a)", xt: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: "Error against pixel age",
+      hl: [{ y: 0.0044, name: "1.1 × floor" }],
+      series: [{ t: "line", d: curve(theory, 0, 10, 100), k: 1, name: "formula" },
+        { t: "dots", d: measuredByAge, k: 2, name: "measured" }] });
+    plot("fig-recover-zoom", { h: 220, x: [3.6, 10.4], y: [0.003, 0.009], xl: "age a, the same curve from age 4 on", yl: "error E(a)", xt: [4, 5, 6, 7, 8, 9, 10], yt: [0.003, 0.004, 0.005, 0.006, 0.007, 0.008, 0.009], label: "Error against pixel age, ages 4 to 10",
+      hl: [{ y: 0.0044, name: "1.1 × floor = 0.0044" }], vl: [{ x: 7, name: "recovered at age 7" }],
+      series: [{ t: "line", d: curve(theory, 3.6, 10.4, 100), k: 1, name: "formula" },
+        { t: "dots", d: measuredByAge.filter(p => p[0] >= 4), k: 2, name: "measured" }] });
+  }
+}
+
+// ================================================================ 9. quality scores on the worked example's patches
+{
+  const N = 96, key = [9, 1];
+  const clean = Img(N, N, () => 0.5), shifted = Img(N, N, () => 0.55), noisy = Img(N, N, (x, y) => 0.5 + 0.05 * normal(key, x, y));
+  // The 11-tap window of width 1.5; gaussTaps would make it 13 taps long.
+  const raw = Array.from({ length: 11 }, (_, i) => Math.exp(-((i - 5) ** 2) / 4.5)), rawSum = raw.reduce((a, b) => a + b, 0);
+  const win = raw.map(v => v / rawSum);
+  const product = (a, b) => Img(N, N, (x, y) => a.d[y * N + x] * b.d[y * N + x]);
+  function ssim(a, b) {
+    const ma = convolve(a, win), mb = convolve(b, win);
+    const aa = convolve(product(a, a), win), bb = convolve(product(b, b), win), ab = convolve(product(a, b), win);
+    let sum = 0;
+    for (let i = 0; i < N * N; i++) {
+      const va = aa.d[i] - ma.d[i] ** 2, vb = bb.d[i] - mb.d[i] ** 2, cov = ab.d[i] - ma.d[i] * mb.d[i];
+      sum += (2 * ma.d[i] * mb.d[i] + 1e-4) * (2 * cov + 9e-4) / ((ma.d[i] ** 2 + mb.d[i] ** 2 + 1e-4) * (va + vb + 9e-4));
+    }
+    return sum / (N * N);
+  }
+  const psnr = (a, b) => { let sq = 0; for (let i = 0; i < N * N; i++) sq += (a.d[i] - b.d[i]) ** 2; return -10 * Math.log10(sq / (N * N)); };
+  gray("q-clean", clean); gray("q-shift", shifted); gray("q-noise", noisy);
+  $("q-shift-score").textContent = `PSNR ${fmt(psnr(shifted, clean), 1)} dB, SSIM ${fmt(ssim(shifted, clean), 3)}.`;
+  $("q-noise-score").textContent = `PSNR ${fmt(psnr(noisy, clean), 1)} dB, SSIM ${fmt(ssim(noisy, clean), 2)}.`;
+}
+
+// ---------------------------------------------------------------- equations wider than a narrow screen
+// They scroll sideways; the mark tells the reader that there is more to the right.
+for (const eq of document.querySelectorAll(".eq")) {
+  if (eq.scrollWidth > eq.clientWidth + 1) { eq.classList.add("scrolls"); eq.title = "Scroll sideways to see the rest"; }
+}
+</script>
+</body>
+</html>
